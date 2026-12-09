@@ -9,7 +9,8 @@ function run(command, args, options = {}) {
   const result = spawnSync(command, args, {
     cwd: options.cwd ?? projectRoot,
     stdio: 'inherit',
-    shell: process.platform === 'win32',
+    // node.exe yolu bosluk icerebilir (C:\Program Files); shell ile calistirilirsa bolunur
+    shell: process.platform === 'win32' && command !== process.execPath,
   });
 
   if (result.error) {

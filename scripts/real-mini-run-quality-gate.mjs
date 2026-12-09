@@ -24,7 +24,8 @@ function run(command, args) {
     const child = spawn(command, args, {
       stdio: 'inherit',
       env: process.env,
-      shell: process.platform === 'win32',
+      // node.exe yolu bosluk icerebilir (C:\Program Files); shell ile calistirilirsa bolunur
+      shell: process.platform === 'win32' && command !== process.execPath,
     });
 
     child.on('error', reject);
