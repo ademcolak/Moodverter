@@ -1,4 +1,4 @@
-import type { TransitionCandidate } from '../../services/transition';
+import type { TransitionAnalysisSourceLabel, TransitionCandidate } from '../../services/transition';
 import type { UnifiedTrack } from '../../types/provider';
 
 function formatPercent(value: number): string {
@@ -25,6 +25,7 @@ function buildReasonLabel(candidate: TransitionCandidate): string {
 export interface TransitionPageProps {
   currentTrack: UnifiedTrack | null;
   transitionCandidates: TransitionCandidate[];
+  analysisSourceLabel: TransitionAnalysisSourceLabel;
   libraryTrackMap: Map<string, UnifiedTrack>;
   isTransitionLoading: boolean;
   transitionError: string | null;
@@ -45,6 +46,7 @@ export interface TransitionPageProps {
 export function TransitionPage({
   currentTrack,
   transitionCandidates,
+  analysisSourceLabel,
   libraryTrackMap,
   isTransitionLoading,
   transitionError,
@@ -153,7 +155,15 @@ export function TransitionPage({
           <h2 className="text-xs uppercase tracking-wide text-[var(--color-text-secondary)]">
             Sıradaki Öneriler
           </h2>
-          <span className="text-[10px] text-[var(--color-text-secondary)]">
+          <span className="flex items-center gap-2 text-[10px] text-[var(--color-text-secondary)]">
+            {(analysisSourceLabel === 'synthetic' || analysisSourceLabel === 'mixed') && (
+              <span
+                className="px-1.5 py-0.5 border border-amber-400/40 text-amber-400"
+                title="Öneriler gerçek ses analizine dayanmıyor; değerler şarkı kimliğinden türetilen yer tutuculardır."
+              >
+                {analysisSourceLabel === 'mixed' ? 'Kısmen sentetik analiz' : 'Sentetik analiz'}
+              </span>
+            )}
             {transitionCandidates.length} öneri
           </span>
         </div>

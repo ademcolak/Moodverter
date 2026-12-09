@@ -31,6 +31,7 @@ import {
   decideAutoTransition,
   DEFAULT_AUTO_TRANSITION_DECISION_CONFIG,
   findTransitionCandidates,
+  formatAnalysisSourceSummary,
   getAnalysisState,
   getBaselineRunHistory,
   getBenchmarkSeedTrackIds,
@@ -45,6 +46,7 @@ import {
   SILENCE_AWARE_ENVELOPE_ENABLED,
   setTransitionRelevanceMap,
   setBenchmarkSeedTrackIds,
+  summarizeAnalysisSources,
   TRANSITION_VNEXT_ENABLED,
   type AnalysisState,
   type BaselineEvaluationResult,
@@ -1816,6 +1818,12 @@ function App() {
       .slice(0, boundedMinimumCount);
   }, []);
 
+  const analysisSourceSummary = useMemo(() => summarizeAnalysisSources(
+    Object.values(analysisStates).map((state) => (
+      state.status === 'ready' ? (state.source ?? 'synthetic') : null
+    ))
+  ), [analysisStates]);
+
   const ensureTrackAnalyzed = useCallback(async (trackId: string): Promise<void> => {
     if (analysisStates[trackId]?.status === 'ready') return;
     const track = libraryTrackMap.get(trackId);
@@ -2175,6 +2183,7 @@ function App() {
             {' | '} Mean@{baselineResult.limit} {formatPercent(baselineResult.meanTopKScore)}
             {' | '} Coverage {formatPercent(baselineResult.coverageRate)}
             {' | '} Etiketli {baselineResult.labeledSeedCount}
+            {' | '} Analiz: {formatAnalysisSourceSummary(baselineResult.analysisSourceSummary)}
           </div>
         )}
         {baselineResult && baselineResult.transitionRuntimeSampleCount > 0 && (
@@ -2290,6 +2299,7 @@ function App() {
       <TransitionPage
         currentTrack={currentTrack}
         transitionCandidates={transitionCandidates}
+        analysisSourceLabel={analysisSourceSummary.label}
         libraryTrackMap={libraryTrackMap}
         isTransitionLoading={isTransitionLoading}
         transitionError={transitionError}
