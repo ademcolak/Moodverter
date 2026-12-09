@@ -1,0 +1,7 @@
+# Çıkarıcı
+numpy>=1.26,<3
+scipy>=1.11
+librosa>=0.10.2,<0.12
+soundfile>=0.12
+# Test
+pytest>=8
