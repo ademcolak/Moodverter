@@ -44,3 +44,6 @@ src-tauri/binaries/yt-dlp-*
 __pycache__/
 .pytest_cache/
 .venv/
+
+# TypeScript build cache
+*.tsbuildinfo
