@@ -33,6 +33,7 @@ function normalizeAnalysisStates(raw: Record<string, Partial<AnalysisState>> | u
           status,
           updatedAt: typeof state.updatedAt === 'string' ? state.updatedAt : new Date().toISOString(),
           version: Number.isFinite(state.version) ? Number(state.version) : 0,
+          ...(state.source === 'audio' || state.source === 'synthetic' ? { source: state.source } : {}),
         }] as const;
       })
       .filter((entry): entry is readonly [string, AnalysisState] => entry !== null)
@@ -75,6 +76,9 @@ async function main(): Promise<void> {
   console.log(`GeneratedAt: ${report.generatedAt}`);
   console.log(`Ready: ${report.readySeedCount}/${report.totalSeedCount}`);
   console.log(`Label Gate: ${report.labelGatePassedSeedCount}/${report.totalSeedCount}`);
+  console.log(
+    `Analysis Source: ${report.analysisSourceSummary.label} (audio=${report.analysisSourceSummary.audioTrackCount}, synthetic=${report.analysisSourceSummary.syntheticTrackCount})`
+  );
 
   if (report.rows.length === 0) {
     console.log('No seed rows found.');
@@ -84,7 +88,7 @@ async function main(): Promise<void> {
   console.log('Rows:');
   report.rows.forEach((row) => {
     console.log(
-      `- ${row.seedTrackId} | analysis=${row.analysisStatus} | labels=${row.relevantTargetCount}/${report.requiredRelevantTargetsPerSeed} | ready=${row.readyForBaseline ? 'yes' : 'no'}`
+      `- ${row.seedTrackId} | analysis=${row.analysisStatus} | source=${row.analysisSource ?? '-'} | labels=${row.relevantTargetCount}/${report.requiredRelevantTargetsPerSeed} | ready=${row.readyForBaseline ? 'yes' : 'no'}`
     );
   });
 }

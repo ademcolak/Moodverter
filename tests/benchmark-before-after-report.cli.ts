@@ -36,6 +36,7 @@ function toSummary(result: BaselineEvaluationResult): Record<string, unknown> {
   return {
     runAt: result.runAt,
     runMode: result.runMode,
+    analysisSource: result.analysisSourceSummary,
     runtimeSampleCount: result.runtimeSampleCount,
     seedCount: result.seedCount,
     hitAt3: result.hitAt3,
@@ -141,6 +142,9 @@ async function main(): Promise<void> {
       sameSeedSet: before.seedCount === after.seedCount,
       sameScopeId: before.scopeId === after.scopeId,
       runMode: before.runMode,
+      analysisSourceBefore: before.analysisSourceSummary.label,
+      analysisSourceAfter: after.analysisSourceSummary.label,
+      sameAnalysisSource: before.analysisSourceSummary.label === after.analysisSourceSummary.label,
       runtimeSampleCountBefore: before.runtimeSampleCount,
       runtimeSampleCountAfter: after.runtimeSampleCount,
       hitAt3Delta:

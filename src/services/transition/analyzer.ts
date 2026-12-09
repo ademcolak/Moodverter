@@ -1,11 +1,20 @@
 import type { UnifiedTrack } from '../../types/provider';
-import type { TransitionEventType, TransitionNode } from './types';
+import type { TransitionAnalysisSource, TransitionEventType, TransitionNode } from './types';
 
 const DEFAULT_DURATION_MS = 180_000;
 const EMBEDDING_DIM = 16;
 const CHROMA_DIM = 12;
 
-type TrackSeedInput = Pick<UnifiedTrack, 'id' | 'durationMs' | 'name' | 'artist'>;
+export type TransitionAnalysisTrackInput = Pick<UnifiedTrack, 'id' | 'durationMs' | 'name' | 'artist'>;
+type TrackSeedInput = TransitionAnalysisTrackInput;
+
+// Analiz saglayicisi: bir parca icin node uretebiliyorsa dizi, uretemiyorsa null doner.
+// Servis saglayicilari oncelik sirasiyla dener; ilk sonuc veren kullanilir.
+export interface TransitionAnalysisProvider {
+  id: string;
+  source: TransitionAnalysisSource;
+  analyze(track: TransitionAnalysisTrackInput): TransitionNode[] | null;
+}
 
 function hashString(input: string): number {
   let hash = 2166136261;
@@ -68,9 +77,12 @@ function buildNode(
     bpmLocal,
     chroma: seededVector(seed ^ 0x9e3779b9, CHROMA_DIM),
     loudnessRms,
+    analysisSource: 'synthetic',
   };
 }
 
+// DIKKAT: Bu uretici sesi okumaz. Moment zamanlari sabit oranlardir; BPM, loudness, olay tipi,
+// embedding ve chroma sarki kimliginin hash'inden turetilir. Cikti 'synthetic' olarak etiketlenir.
 export function extractTransitionNodesV1(track: TrackSeedInput): TransitionNode[] {
   const durationMs = normalizeDuration(track.durationMs);
   const rootSeed = hashString(`${track.id}|${track.name}|${track.artist}`);
@@ -81,3 +93,9 @@ export function extractTransitionNodesV1(track: TrackSeedInput): TransitionNode[
     buildNode(track, durationMs, ratio, index, rootSeed)
   );
 }
+
+export const syntheticAnalysisProvider: TransitionAnalysisProvider = {
+  id: 'synthetic-heuristic-v1',
+  source: 'synthetic',
+  analyze: (track) => extractTransitionNodesV1(track),
+};

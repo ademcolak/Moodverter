@@ -276,6 +276,7 @@ function computeTrialObjective(result: BaselineEvaluationResult): number {
 function printSummary(prefix: string, result: BaselineEvaluationResult): void {
   console.log(`${prefix} scoring=${result.scoringVersion} hit@3=${result.hitAt3 ?? 'NA'} hit@5=${result.hitAt5 ?? 'NA'}`);
   console.log(`${prefix} runMode=${result.runMode} runtimeSamples=${result.runtimeSampleCount} seedSetHash=${result.seedSetHash}`);
+  console.log(`${prefix} analysisSource=${result.analysisSourceSummary.label} audioTracks=${result.analysisSourceSummary.audioTrackCount} syntheticTracks=${result.analysisSourceSummary.syntheticTrackCount}`);
   console.log(`${prefix} coverage=${Math.round(result.coverageRate * 100)}% labeled=${result.labeledSeedCount}`);
   console.log(`${prefix} gates regression=${result.regressionGatePassed ? 'PASS' : 'FAIL'} tuning=${result.tuningValidationPassed ? 'PASS' : 'FAIL'} label=${result.relevanceTargetGatePassed ? 'PASS' : 'FAIL'} runtime=${result.runtimeGatePassed ? 'PASS' : 'FAIL'}`);
   if (result.tuningActions.length > 0) {

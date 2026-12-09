@@ -1,9 +1,11 @@
-import type { AnalysisState } from './types';
+import type { AnalysisSourceSummary, AnalysisState, TransitionAnalysisSource } from './types';
 import type { TransitionRelevanceMap } from './relevance';
 
 export interface EvaluationProgressSeedRow {
   seedTrackId: string;
   analysisStatus: AnalysisState['status'] | 'missing';
+  // Yalniz analizi 'ready' olan seed icin dolu; kaynak alani olmayan eski kayit 'synthetic' sayilir.
+  analysisSource: TransitionAnalysisSource | null;
   relevantTargetCount: number;
   passesLabelGate: boolean;
   readyForBaseline: boolean;
@@ -17,6 +19,7 @@ export interface EvaluationProgressReport {
   labelGatePassedSeedCount: number;
   seedsNeedingLabels: string[];
   seedsMissingAnalysis: string[];
+  analysisSourceSummary: AnalysisSourceSummary;
   rows: EvaluationProgressSeedRow[];
 }
 
@@ -44,6 +47,39 @@ function normalizeSeedTrackIds(ids: string[]): string[] {
   return [...unique];
 }
 
+export function summarizeAnalysisSources(
+  sources: Array<TransitionAnalysisSource | null | undefined>
+): AnalysisSourceSummary {
+  let syntheticTrackCount = 0;
+  let audioTrackCount = 0;
+  sources.forEach((source) => {
+    if (source === 'audio') audioTrackCount += 1;
+    else if (source === 'synthetic') syntheticTrackCount += 1;
+  });
+  const mixed = syntheticTrackCount > 0 && audioTrackCount > 0;
+  const label = mixed
+    ? 'mixed'
+    : audioTrackCount > 0
+      ? 'audio'
+      : syntheticTrackCount > 0
+        ? 'synthetic'
+        : 'none';
+  return { label, syntheticTrackCount, audioTrackCount, mixed };
+}
+
+export function formatAnalysisSourceSummary(summary: AnalysisSourceSummary): string {
+  switch (summary.label) {
+    case 'audio':
+      return `ses (${summary.audioTrackCount} parça)`;
+    case 'synthetic':
+      return `sentetik (${summary.syntheticTrackCount} parça)`;
+    case 'mixed':
+      return `karışık (${summary.audioTrackCount} ses + ${summary.syntheticTrackCount} sentetik)`;
+    default:
+      return 'yok';
+  }
+}
+
 export function buildEvaluationProgressReport(
   input: BuildEvaluationProgressReportInput
 ): EvaluationProgressReport {
@@ -55,7 +91,11 @@ export function buildEvaluationProgressReport(
   const seedTrackIds = normalizeSeedTrackIds(input.seedTrackIds);
   const rows: EvaluationProgressSeedRow[] = seedTrackIds
     .map((seedTrackId) => {
-      const analysisStatus = input.analysisStates[seedTrackId]?.status ?? 'missing';
+      const analysisState = input.analysisStates[seedTrackId];
+      const analysisStatus = analysisState?.status ?? 'missing';
+      const analysisSource: TransitionAnalysisSource | null = analysisStatus === 'ready'
+        ? (analysisState?.source === 'audio' ? 'audio' : 'synthetic')
+        : null;
       const relevantTargetCount = (input.relevanceMap[seedTrackId] ?? []).length;
       const passesLabelGate = relevantTargetCount >= requiredRelevantTargetsPerSeed;
       const readyForBaseline = analysisStatus === 'ready' && passesLabelGate;
@@ -63,6 +103,7 @@ export function buildEvaluationProgressReport(
       return {
         seedTrackId,
         analysisStatus,
+        analysisSource,
         relevantTargetCount,
         passesLabelGate,
         readyForBaseline,
@@ -85,6 +126,7 @@ export function buildEvaluationProgressReport(
     labelGatePassedSeedCount: rows.filter((row) => row.passesLabelGate).length,
     seedsNeedingLabels,
     seedsMissingAnalysis,
+    analysisSourceSummary: summarizeAnalysisSources(rows.map((row) => row.analysisSource)),
     rows,
   };
 }

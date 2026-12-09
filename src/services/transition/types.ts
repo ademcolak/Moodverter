@@ -8,6 +8,18 @@ export type TransitionEventType =
   | 'percussive-hit'
   | 'other';
 
+// Analiz kaynagi: 'synthetic' = sarki kimliginin hash'inden uretilen sahte degerler (ses okunmaz),
+// 'audio' = gercek ses dosyasindan cikarilmis ozellikler (bkz. tools/audio-features).
+export type TransitionAnalysisSource = 'synthetic' | 'audio';
+export type TransitionAnalysisSourceLabel = TransitionAnalysisSource | 'mixed' | 'none';
+
+export interface AnalysisSourceSummary {
+  label: TransitionAnalysisSourceLabel;
+  syntheticTrackCount: number;
+  audioTrackCount: number;
+  mixed: boolean;
+}
+
 export interface TransitionNode {
   id: string;
   trackId: string;
@@ -18,6 +30,8 @@ export interface TransitionNode {
   bpmLocal: number;
   chroma: number[];
   loudnessRms: number;
+  // Alan yoksa (eski kayit) 'synthetic' kabul edilir; servis katmani her node'u etiketler.
+  analysisSource?: TransitionAnalysisSource;
 }
 
 export interface TransitionEdgeScore {
@@ -85,6 +99,7 @@ export interface BenchmarkRunMeta {
   seedSetHash: string;
   scoringVersion: string;
   analysisVersion: string;
+  analysisSource: TransitionAnalysisSourceLabel;
   runMode: BenchmarkRunMode;
   runtimeSampleCount: number;
 }
@@ -102,6 +117,7 @@ export interface AnalysisState {
   status: AnalysisStatus;
   updatedAt: string;
   version: number;
+  source?: TransitionAnalysisSource;
   errorMessage?: string;
 }
 
@@ -397,6 +413,7 @@ export interface BaselineEvaluationResult {
   runMode: BenchmarkRunMode;
   runtimeSampleCount: number;
   benchmarkMeta: BenchmarkRunMeta;
+  analysisSourceSummary: AnalysisSourceSummary;
   scoreWeights: TransitionScoreWeights;
   runAt: string;
   scopeLabel: BaselineScopeLabel;

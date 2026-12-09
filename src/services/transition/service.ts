@@ -3,6 +3,7 @@ import type {
   AutoTransitionDecisionConfig,
   BenchmarkRunMeta,
   BenchmarkRunMode,
+  AnalysisSourceSummary,
   AnalysisState,
   AnalysisStatus,
   BaselineEvaluationInput,
@@ -35,14 +36,19 @@ import type {
   TransitionPerformanceTier,
   TransitionScoreDiagnostic,
   TransitionScoreDriver,
+  TransitionAnalysisSource,
   TransitionEventType,
   TransitionNode,
   TransitionRuntimeEvent,
   TransitionSkipReasonBreakdown,
 } from './types';
-import { extractTransitionNodesV1 } from './analyzer';
+import {
+  syntheticAnalysisProvider,
+  type TransitionAnalysisProvider,
+  type TransitionAnalysisTrackInput,
+} from './analyzer';
+import { summarizeAnalysisSources } from './evaluation-report';
 import { computeHitAtK } from './metrics';
-import type { UnifiedTrack } from '../../types/provider';
 import { createRetrievalIndex } from './retrieval-index';
 
 const ANALYSIS_VERSION = 2;
@@ -213,6 +219,8 @@ let isHydrated = false;
 let analysisQueue: string[] = [];
 let analysisStates: Record<string, AnalysisState> = {};
 let nodesByTrack: Record<string, TransitionNode[]> = {};
+// Oncelik sirasi: listenin basindaki saglayici once denenir. Sentetik uretici her zaman son caredir.
+let analysisProviders: TransitionAnalysisProvider[] = [syntheticAnalysisProvider];
 let trackMetadataById: Record<string, { name: string; artist: string }> = {};
 let baselineRunHistory: BaselineRunArtifact[] = [];
 let transitionRuntimeEvents: TransitionRuntimeEvent[] = [];
@@ -693,6 +701,7 @@ function hydrateFromStorage(): void {
           ? run.seedSetHash
           : computeSeedSetHash(seedTrackIds),
         runMode: (run.runMode === 'real' ? 'real' : 'synthetic') as BenchmarkRunMode,
+        analysisSourceSummary: sanitizeAnalysisSourceSummary(run.analysisSourceSummary, seedTrackIds.length),
         runtimeSampleCount: Math.max(
           0,
           Math.floor(Number(
@@ -714,6 +723,7 @@ function hydrateFromStorage(): void {
           analysisVersion: typeof run.benchmarkMeta?.analysisVersion === 'string' && run.benchmarkMeta.analysisVersion.trim().length > 0
             ? run.benchmarkMeta.analysisVersion
             : `v${Math.max(1, Math.floor(Number(run.analysisVersion ?? ANALYSIS_VERSION)))}`,
+          analysisSource: sanitizeAnalysisSourceSummary(run.analysisSourceSummary, seedTrackIds.length).label,
           runMode: (run.benchmarkMeta?.runMode === 'real' || run.runMode === 'real' ? 'real' : 'synthetic') as BenchmarkRunMode,
           runtimeSampleCount: Math.max(
             0,
@@ -890,8 +900,15 @@ function hydrateFromStorage(): void {
         ? state.status
         : 'pending';
     const storedVersion = Number.isFinite(state.version) ? Number(state.version) : 0;
+    const storedNodes = nodesByTrack[normalizedTrackId] ?? [];
+    const storedSource: TransitionAnalysisSource | undefined =
+      normalizedStatus === 'ready' && storedNodes.length > 0
+        ? resolveNodesAnalysisSource(storedNodes)
+        : undefined;
 
-    if (storedVersion < ANALYSIS_VERSION) {
+    // ANALYSIS_VERSION sentetik ureticinin surumudur. Disaridan ice aktarilan 'audio' node'lar
+    // kendi sema surumuyle dogrulanir; surum artisinda silinip sentetikle ezilmemeleri icin korunur.
+    if (storedVersion < ANALYSIS_VERSION && storedSource !== 'audio') {
       staleTrackIds.add(normalizedTrackId);
       delete nodesByTrack[normalizedTrackId];
       nextAnalysisStates[normalizedTrackId] = {
@@ -908,6 +925,7 @@ function hydrateFromStorage(): void {
       status: normalizedStatus,
       updatedAt: typeof state.updatedAt === 'string' ? state.updatedAt : nowIsoString(),
       version: ANALYSIS_VERSION,
+      ...(storedSource ? { source: storedSource } : {}),
       ...(typeof state.errorMessage === 'string' ? { errorMessage: state.errorMessage } : {}),
     };
   });
@@ -938,13 +956,15 @@ function persistStorage(): void {
 function setAnalysisState(
   trackId: string,
   status: AnalysisStatus,
-  errorMessage?: string
+  errorMessage?: string,
+  source?: TransitionAnalysisSource
 ): AnalysisState {
   const state: AnalysisState = {
     trackId,
     status,
     updatedAt: nowIsoString(),
     version: ANALYSIS_VERSION,
+    ...(source ? { source } : {}),
     ...(errorMessage ? { errorMessage } : {}),
   };
   analysisStates[trackId] = state;
@@ -1898,6 +1918,33 @@ function validateTuningActions(
   };
 }
 
+function normalizeAnalysisSource(value: unknown): TransitionAnalysisSource {
+  // Kaynak alani olmayan eski kayitlarin tamami sentetik uretici ciktisidir.
+  return value === 'audio' ? 'audio' : 'synthetic';
+}
+
+function resolveNodesAnalysisSource(nodes: TransitionNode[]): TransitionAnalysisSource {
+  return nodes.length > 0 && nodes.every((node) => node.analysisSource === 'audio')
+    ? 'audio'
+    : 'synthetic';
+}
+
+function sanitizeAnalysisSourceSummary(raw: unknown, legacyTrackCount: number): AnalysisSourceSummary {
+  const candidate = raw as Partial<AnalysisSourceSummary> | null | undefined;
+  if (!candidate || typeof candidate !== 'object') {
+    // Alan eklenmeden once kaydedilen butun kosular sentetik analizle uretildi.
+    return summarizeAnalysisSources(
+      Array.from({ length: Math.max(1, legacyTrackCount) }, () => 'synthetic' as const)
+    );
+  }
+  const syntheticTrackCount = Math.max(0, Math.floor(toFiniteNumber(candidate.syntheticTrackCount, 0)));
+  const audioTrackCount = Math.max(0, Math.floor(toFiniteNumber(candidate.audioTrackCount, 0)));
+  return summarizeAnalysisSources([
+    ...Array.from({ length: syntheticTrackCount }, () => 'synthetic' as const),
+    ...Array.from({ length: audioTrackCount }, () => 'audio' as const),
+  ]);
+}
+
 function sanitizeNode(trackId: string, node: TransitionNode): TransitionNode {
   const eventType = (node as { eventType?: string }).eventType;
   const eventTypes: TransitionEventType[] = [
@@ -1926,6 +1973,7 @@ function sanitizeNode(trackId: string, node: TransitionNode): TransitionNode {
     loudnessRms: toFiniteNumber(node.loudnessRms, -12),
     embedding: sanitizeNumericArray((node as { embedding?: unknown }).embedding, 16),
     chroma: sanitizeNumericArray((node as { chroma?: unknown }).chroma, 12),
+    analysisSource: normalizeAnalysisSource((node as { analysisSource?: unknown }).analysisSource),
   };
 }
 
@@ -2000,7 +2048,12 @@ export function upsertAnalyzedNodes(
   );
   removeTrackFromQueue(normalizedTrackId);
 
-  const state = setAnalysisState(normalizedTrackId, status);
+  const state = setAnalysisState(
+    normalizedTrackId,
+    status,
+    undefined,
+    status === 'ready' ? resolveNodesAnalysisSource(nodesByTrack[normalizedTrackId]) : undefined
+  );
   persistStorage();
   return state;
 }
@@ -2020,23 +2073,84 @@ export function getAnalyzedNodes(trackId: string): TransitionNode[] {
   return [...(nodesByTrack[normalizedTrackId] ?? [])];
 }
 
-export async function analyzeTrackWithHeuristicV1(
-  track: Pick<UnifiedTrack, 'id' | 'durationMs' | 'name' | 'artist'>
+// Yeni bir analiz kaynagi takar; en son eklenen en yuksek onceliklidir.
+// Donen fonksiyon saglayiciyi kaldirir.
+export function registerTransitionAnalysisProvider(provider: TransitionAnalysisProvider): () => void {
+  analysisProviders = [provider, ...analysisProviders.filter((item) => item.id !== provider.id)];
+  return () => {
+    analysisProviders = analysisProviders.filter((item) => item !== provider);
+    if (!analysisProviders.includes(syntheticAnalysisProvider)) {
+      analysisProviders.push(syntheticAnalysisProvider);
+    }
+  };
+}
+
+export function getTransitionAnalysisProviderIds(): string[] {
+  return analysisProviders.map((provider) => provider.id);
+}
+
+// Analiz edilmis (node'u olan) parcalarin kaynak dagilimi. trackIds verilmezse tum havuz.
+export function getAnalysisSourceSummary(trackIds?: string[]): AnalysisSourceSummary {
+  hydrateFromStorage();
+  const ids = trackIds
+    ? trackIds.map((trackId) => trackId.trim()).filter((trackId) => trackId.length > 0)
+    : Object.keys(nodesByTrack);
+  return summarizeAnalysisSources(
+    ids.map((trackId) => {
+      const nodes = nodesByTrack[trackId] ?? [];
+      return nodes.length > 0 ? resolveNodesAnalysisSource(nodes) : null;
+    })
+  );
+}
+
+export async function analyzeTrack(
+  track: TransitionAnalysisTrackInput,
+  options: { force?: boolean } = {}
 ): Promise<AnalysisState> {
+  hydrateFromStorage();
   const normalizedTrackId = normalizeTrackId(track.id);
   trackMetadataById[normalizedTrackId] = {
     name: track.name.trim() || normalizedTrackId,
     artist: track.artist.trim() || 'Unknown Artist',
   };
+
+  // Gercek ses ozellikleri ice aktarilmis parca, yeniden analizde sentetikle ezilmez.
+  const existingNodes = nodesByTrack[normalizedTrackId] ?? [];
+  const existingState = analysisStates[normalizedTrackId];
+  if (
+    !options.force
+    && existingState?.status === 'ready'
+    && existingNodes.length > 0
+    && resolveNodesAnalysisSource(existingNodes) === 'audio'
+  ) {
+    persistStorage();
+    return existingState;
+  }
+
   await enqueueTrackForAnalysis(normalizedTrackId);
 
   try {
-    const nodes = extractTransitionNodesV1(track);
-    return upsertAnalyzedNodes(normalizedTrackId, nodes, 'ready');
+    for (const provider of analysisProviders) {
+      const nodes = await provider.analyze(track);
+      if (!nodes || nodes.length === 0) continue;
+      return upsertAnalyzedNodes(
+        normalizedTrackId,
+        nodes.map((node) => ({ ...node, analysisSource: provider.source })),
+        'ready'
+      );
+    }
+    throw new Error('No analysis provider produced nodes');
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Heuristic analysis failed';
     return markAnalysisFailed(normalizedTrackId, message);
   }
+}
+
+// Geriye donuk uyumluluk: eski ad. Artik saglayici zincirini kullanir (audio varsa korunur).
+export async function analyzeTrackWithHeuristicV1(
+  track: TransitionAnalysisTrackInput
+): Promise<AnalysisState> {
+  return analyzeTrack(track);
 }
 
 export async function findTransitionCandidates(
@@ -2626,10 +2740,17 @@ export async function runBaselineEvaluation(
     1
   );
   const runtimeSampleCount = transitionRuntimeSampleCount;
+  // Aday havuzu analiz edilmis tum parcalardir; kaynak ozeti de ayni havuz uzerinden hesaplanir.
+  const analysisSourceSummary = summarizeAnalysisSources(
+    Object.values(nodesByTrack)
+      .filter((nodes) => nodes.length > 0)
+      .map((nodes) => resolveNodesAnalysisSource(nodes))
+  );
   const benchmarkMeta: BenchmarkRunMeta = {
     seedSetHash,
     scoringVersion: TRANSITION_SCORING_VERSION,
     analysisVersion: `v${ANALYSIS_VERSION}`,
+    analysisSource: analysisSourceSummary.label,
     runMode,
     runtimeSampleCount,
   };
@@ -2640,7 +2761,10 @@ export async function runBaselineEvaluation(
   const coverageGatePassed = coverageRate >= minimumCoverageRate;
   const previousComparableRun = [...baselineRunHistory]
     .reverse()
-    .find((run) => run.scopeLabel === scopeLabel && run.scopeId === scopeId);
+    .find((run) => run.scopeLabel === scopeLabel
+      && run.scopeId === scopeId
+      // Farkli analiz kaynagiyla (sentetik/ses/karisik) uretilmis kosular Hit@K icin karsilastirilamaz.
+      && run.analysisSourceSummary.label === analysisSourceSummary.label);
   if (previousComparableRun) {
     const mismatchReasons: string[] = [];
     if (previousComparableRun.seedSetHash !== seedSetHash) {
@@ -2675,7 +2799,9 @@ export async function runBaselineEvaluation(
     runtimeGatePassed,
   });
   const previousComparableRuns = baselineRunHistory
-    .filter((run) => run.scopeLabel === scopeLabel && run.scopeId === scopeId)
+    .filter((run) => run.scopeLabel === scopeLabel
+      && run.scopeId === scopeId
+      && run.analysisSourceSummary.label === analysisSourceSummary.label)
     .slice(-2);
   const escalatedTuningActions = tuningActions.map((action) => {
     const appearsInAllRecentBottom3 = previousComparableRuns.length >= 2
@@ -2717,6 +2843,7 @@ export async function runBaselineEvaluation(
     runMode,
     runtimeSampleCount,
     benchmarkMeta,
+    analysisSourceSummary,
     scoreWeights: TRANSITION_SCORE_WEIGHTS,
     runAt: nowIsoString(),
     scopeLabel,
