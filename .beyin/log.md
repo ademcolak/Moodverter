@@ -16,3 +16,5 @@ Python 11 test. pipeline:quality, build ve uygulama bu ortamda koşulamadı.
 ## [2026-12-09] doğrulama | Arayüz ekranda görüldü, audio:report eklendi
 Dal: claude/gercek-veri-hazirlik. Vite dev + Chrome ile sentetik etiket ve "Ses Özellikleri Yükle" görüldü
 (düğme Settings > Gelişmiş altında). `pnpm run audio:report` eklendi, sample-output ile denendi. pipeline:quality geçti.
+
+## [2026-12-09] birleştirme | claude/gercek-veri-hazirlik doğrulandı, main'e alındı, push edildi; CI yeşil.

@@ -1,9 +1,9 @@
 # Durum
-Tarih: 2026-12-09 · Dal: claude/gercek-veri-hazirlik · Son commit: 9a353b4 · Yazan: Claude
+Tarih: 2026-12-09 · Dal: main · Son commit: 3525a4e (+ bu kayıt) · Yazan: Claude
 
 ## Şu an
-`main` (9f397d2) origin'e push edildi, CI yeşil. Bu dal `main` üzerine 1 kod commit'i + bu checkpoint.
-Birleştirilmedi, push yapılmadı.
+`main` (9f397d2) origin'e push edildi, CI yeşil. `claude/gercek-veri-hazirlik` üst ajanca doğrulanıp `main`'e alındı ve push edildi; CI yine yeşil.
+Chrome'da `localhost:1420` localStorage'ında doğrulamadan kalan 3 uydurma parça duruyor (kullanıcı temizleyecek).
 Arayüz parçaları ekranda görüldü, gerçek veri için sayım komutu hazır. Gerçek ses dosyaları hâlâ kullanıcıda;
 eşiklere dokunulmadı, gerçek baseline koşulmadı.
 Doğrulama (Windows, Node 24): `pnpm run pipeline:quality` geçti (build ve smoke dahil).
