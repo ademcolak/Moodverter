@@ -4,3 +4,8 @@ Yalnız sona eklenir. Başlık biçimi: `## [YYYY-AA-GG] tür | başlık`
 
 ## [2026-12-09] kur | .beyin kuruldu
 main zaten güncel (e1154dd). Typecheck, lint ve smoke testler koşuldu. Analizin sentetik olduğu saptandı, plan yazıldı.
+
+## [2026-12-09] geliştirme | Analiz kaynağı etiketi ve gerçek ses özelliği yolu
+Dal: claude/gercek-analiz (main'e dokunulmadı). Aşama 0 (kaynak etiketi, sağlayıcı arayüzü, rapor ve arayüz uyarısı),
+Aşama 1A (Python çıkarıcı + sentez testleri), JSON içe aktarma servisi ve düğmesi, belgeler. Smoke 87 -> 105,
+Python 11 test. pipeline:quality, build ve uygulama bu ortamda koşulamadı.
