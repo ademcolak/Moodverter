@@ -1,7 +1,8 @@
 # Durum
-Tarih: 2026-12-09 · Dal: claude/gercek-analiz · Son commit: 99f8b75 · Yazan: Claude
+Tarih: 2026-12-09 · Dal: main · Son commit: 99f8b75 · Yazan: Claude
 
 ## Şu an
+Üst ajan dalı bağımsız doğruladı (testleri yeniden koştu) ve `main`'e ileri sararak birleştirdi. `main` GitHub'ın önünde; push bekliyor (bu ortamdan push engelli, kullanıcı atacak). Aşağıdaki dal ve birleştirme notları birleştirme öncesine aittir.
 `claude/gercek-analiz` dalı `main` (e1154dd) üzerine 9 commit + bu checkpoint. `main` değişmedi, push yapılmadı.
 Gerçek ses özelliklerinin sisteme girebileceği yol kuruldu; varsayılan analiz hâlâ sentetik ve artık öyle etiketli.
 Doğrulama (Linux VM, Node 22): `tsc --noEmit` temiz, `eslint src` temiz, smoke 105/105, Python testleri 11/11.
