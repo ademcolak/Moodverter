@@ -67,7 +67,12 @@ Bu siralama, UI -> domain -> provider -> backend -> test akisini takip eder.
   - Baseline evaluation + gates
   - Runtime calibration + drift report
 - `src/services/transition/analyzer.ts`
-  - Heuristic/deterministic transition node üretimi (mock-benzeri)
+  - SENTETIK node uretimi: sesi okumaz, degerler sarki kimliginin hash'inden turetilir (`analysisSource: 'synthetic'`)
+  - `TransitionAnalysisProvider` arayuzu + `syntheticAnalysisProvider`
+- `src/services/transition/audio-features.ts`
+  - `tools/audio-features` JSON'unun sema/surum dogrulamasi ve `audio` kaynakli node'lara cevirme (saf modul)
+- `src/services/transition/audio-features-import.ts`
+  - Dogrulanan parcalari servise yazar (`importAudioFeatures`); kutuphanede olmayan/bozuk parcalari raporlar
 - `src/services/transition/retrieval-index.ts`
   - ANN prototipi (opsiyonel hnswlib) + brute-force fallback
 - `src/services/transition/relevance.ts`
@@ -76,6 +81,7 @@ Bu siralama, UI -> domain -> provider -> backend -> test akisini takip eder.
   - Benchmark seed selection + gap hesaplari
 - `src/services/transition/evaluation-report.ts`
   - Evaluation readiness/label gate ozet raporu
+  - Analiz kaynagi ozeti (`summarizeAnalysisSources`: synthetic / audio / mixed)
 - `src/services/transition/types.ts`
   - Domain tipleri / result schema'lari
 
@@ -100,6 +106,13 @@ Bu siralama, UI -> domain -> provider -> backend -> test akisini takip eder.
    - target zamanda load + seek reliability adimlari
 5. `recordTransitionRuntimeEvent(...)` ile runtime event kaydi
 
+### B2) Analiz Kaynağı: Sentetik -> Gerçek Ses
+1. Varsayilan: `analyzeTrack(...)` saglayici zincirini dener (`registerTransitionAnalysisProvider`); son care sentetik uretici
+2. Cevrimdisi: `tools/audio-features/extract_features.py` yerel ses dosyalarindan JSON uretir (ses indirmez)
+3. `App.tsx` "Ses Özellikleri Yükle" -> `importAudioFeatures(...)` -> eslesen parcalar `audio` node'lariyla degisir
+4. `audio` parca yeniden analizde ve `ANALYSIS_VERSION` artisinda sentetikle ezilmez (`force` haric)
+5. Transition paneli sentetik/karisik analizde uyari etiketi gosterir; baseline sonucu `analysisSourceSummary` tasir
+
 ### C) Benchmark Baseline -> Gate'ler -> Tuning Önerisi
 1. `App.tsx` `handleRunBaseline('benchmark')`
 2. Benchmark seed set + label gate kontrolu
@@ -123,6 +136,8 @@ Bu siralama, UI -> domain -> provider -> backend -> test akisini takip eder.
   - stall rate
   - drop rate
 - Regression gate Hit@3 / Hit@5 dususunde fail verebilir.
+- Regression/tuning karsilastirmasi yalniz ayni analiz kaynagi etiketiyle (synthetic/audio/mixed) uretilmis kosular arasinda yapilir.
+- Sentetik analizle uretilen metrikler yalniz altyapi dogrulamasidir (bkz. `docs/PLAN.md` "Önemli Not").
 
 Bu kurallarin büyük kismi `src/App.tsx` ve `src/services/transition/service.ts` icinde enforce edilir.
 
@@ -149,6 +164,12 @@ Bu kurallarin büyük kismi `src/App.tsx` ve `src/services/transition/service.ts
 
 - `tests/transition-evaluation.smoke.test.ts`
   - baseline, Hit@K, regression gate, runtime gate, scopeId, relevance gate
+- `tests/analysis-source.smoke.test.ts`
+  - kaynak etiketi, saglayici onceligi, eski kayit/surum gecisi, rapor alanlari, kaynaklar arasi regression ayrimi
+- `tests/audio-features-import.smoke.test.ts`
+  - ses ozelligi JSON'u: gecerli/bozuk dosya, kaynak onceligi, depolama, rapor alani
+- `tools/audio-features/test_extract_features.py` (Python, smoke zincirinin disinda)
+  - sentez sesle tempo/onset/determinizm/sezgisel testleri; bkz. `tools/audio-features/README.md`
 - `tests/transition-scoring-fixtures.smoke.test.ts`
   - scoring v2 fixture davranisi / weight stabilitesi
 - `tests/retrieval-index.smoke.test.ts`
@@ -204,6 +225,12 @@ Pratik kural:
 - Tipler: `src/services/transition/types.ts`
 - Test: `tests/transition-scoring-fixtures.smoke.test.ts`
 - Sonra: `tests/transition-evaluation.smoke.test.ts`
+
+### Analiz kaynağı / ses özelliği feature
+- Cikarici: `tools/audio-features/extract_features.py` (sema degisirse `schemaVersion` artir)
+- Dogrulama/cevirme: `src/services/transition/audio-features.ts`
+- Yeni kaynak (or. uygulama ici analiz): `TransitionAnalysisProvider` + `registerTransitionAnalysisProvider`
+- Test: `tests/audio-features-import.smoke.test.ts`, `tests/analysis-source.smoke.test.ts`
 
 ### Benchmark / gate / tuning feature
 - Baslangic: `src/services/transition/service.ts`

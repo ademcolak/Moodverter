@@ -1,7 +1,18 @@
 # Moodverter Genel Plan (YouTube + Perfect Transition)
 
-> Son güncelleme: 03 Mart 2026
+> Son güncelleme: 09 Aralık 2026
 > Kapsam: YouTube core playback + moment-level transition discovery
+
+## Önemli Not: Analiz Sentetik (2026-12-09)
+- Varsayılan analiz (`src/services/transition/analyzer.ts`) sesi okumaz: moment zamanları sabit oranlardır;
+  BPM, loudness, olay tipi, embedding ve chroma şarkı kimliğinin hash'inden türetilir.
+- Bu yüzden bugüne kadarki bütün baseline, Hit@K, tuning ve Bottom-3 sonuçları **yalnız altyapı doğrulamasıdır**;
+  gerçek geçiş kalitesi hakkında kanıt sayılmaz.
+- Gerçek özellik yolu eklendi: `tools/audio-features/` yerel ses dosyalarından özellik JSON'u üretir,
+  uygulama bunu "Ses Özellikleri Yükle" ile içe aktarır. Her node ve her benchmark koşusu kaynağını
+  (`synthetic` / `audio` / `mixed`) taşır; farklı kaynaklı koşular regression gate'te birbiriyle kıyaslanmaz.
+- Gerçek veriyle ilk baseline yeni bir `scopeId` ile kurulmalı; scoring ağırlıkları ve gate eşikleri
+  sentetik değerlere göre ayarlandığı için gerçek veride yeniden gözden geçirilmelidir.
 
 ## Özet
 Moodverter'ın ürün hedefi:
