@@ -1,41 +1,48 @@
 # Durum
-Tarih: 2026-12-09 · Dal: main · Son commit: 99f8b75 · Yazan: Claude
+Tarih: 2026-12-09 · Dal: claude/gercek-veri-hazirlik · Son commit: 9a353b4 · Yazan: Claude
 
 ## Şu an
-Üst ajan dalı bağımsız doğruladı (testleri yeniden koştu) ve `main`'e ileri sararak birleştirdi. `main` GitHub'ın önünde; push bekliyor (bu ortamdan push engelli, kullanıcı atacak). Aşağıdaki dal ve birleştirme notları birleştirme öncesine aittir.
-`claude/gercek-analiz` dalı `main` (e1154dd) üzerine 9 commit + bu checkpoint. `main` değişmedi, push yapılmadı.
-Gerçek ses özelliklerinin sisteme girebileceği yol kuruldu; varsayılan analiz hâlâ sentetik ve artık öyle etiketli.
-Doğrulama (Linux VM, Node 22): `tsc --noEmit` temiz, `eslint src` temiz, smoke 105/105, Python testleri 11/11.
-Koşulamadı: `pnpm run pipeline:quality` (pnpm yok), `vite build`, Tauri/Rust derlemesi, uygulamanın kendisi.
-Yeni arayüz parçaları (uyarı etiketi, "Ses Özellikleri Yükle") yalnız typecheck + lint ile doğrulandı, ekranda görülmedi.
+`main` (9f397d2) origin'e push edildi, CI yeşil. Bu dal `main` üzerine 1 kod commit'i + bu checkpoint.
+Birleştirilmedi, push yapılmadı.
+Arayüz parçaları ekranda görüldü, gerçek veri için sayım komutu hazır. Gerçek ses dosyaları hâlâ kullanıcıda;
+eşiklere dokunulmadı, gerçek baseline koşulmadı.
+Doğrulama (Windows, Node 24): `pnpm run pipeline:quality` geçti (build ve smoke dahil).
 
 ## Yapılan
-- Aşama 0: her node/analiz durumu/baseline koşusu kaynağını taşıyor (`synthetic` / `audio`, özet: `mixed`).
-  Analiz sağlayıcı zinciri arkasında (`analyzeTrack`, `registerTransitionAnalysisProvider`).
-- Aşama 1A: `tools/audio-features/` Python çıkarıcı (librosa) + sentez sesle testler + örnek çıktı.
-- İçe aktarma: `audio-features.ts` (doğrulama/çevirme), `audio-features-import.ts`, kütüphane sekmesinde düğme.
-- Belgeler: `docs/PLAN.md` "Önemli Not", `docs/CODEMAP.md`; `tsconfig.node.tsbuildinfo` takipten çıktı.
-- Ayrıntı ve tuzaklar: wiki/gercek-analiz.md.
+- Arayüz doğrulaması, vite dev (1420) + Chrome ile; Tauri penceresi açılmadı (görecek araç yok).
+  - "Ses Özellikleri Yükle" **Settings > Gelişmiş > Dataset & Veri** altında, Kütüphane sekmesinde değil.
+    README düzeltildi.
+  - Boş kütüphanede `sample-output.json`: "0 şarkı gerçek ses analizine geçti, 2 kütüphanede yok."
+  - Üç fixture parça "Dataset JSON Yükle" ile eklenince Transition sekmesinde amber "Sentetik analiz" etiketi;
+    sample-output yeniden yüklenince "2 şarkı gerçek ses analizine geçti." ve etiket "Kısmen sentetik analiz".
+- `pnpm run audio:report -- --input <features.json>`: olay tipi başına moment, `minEventConfidence` altındaki
+  moment, parçalar arası kaynak->hedef çiftlerinden hard gate'i geçenler ve ret nedenleri.
+  Uygulamanın `applyHardGate` ve varsayılan eşiklerini kullanır. Smoke testi var.
 
 ## Sıradaki
-1. Windows'ta dalı aç: `pnpm run pipeline:quality` + `pnpm run build`, uygulamada yeni düğmeyi ve etiketi gözle doğrula.
-2. Gerçek müzikle kanıt: 20-30 şarkının yerel sesinden özellik çıkar, içe aktar, sezgisel eşiklerine bak
-   (şimdiye dek yalnız sentez sesle doğrulandı).
+1. Kullanıcı ses dosyalarını verince:
+   `python tools/audio-features/extract_features.py --input-dir <klasör> --output features.json`
+   ardından `pnpm run audio:report -- --input features.json`.
+2. Rapora göre sezgisel ve gate eşiklerini gözden geçir (kullanıcı kararıyla).
 3. Etiketli seti 10+ seed x 2 hedefe çıkar; yeni `scopeId` ile ilk gerçek baseline (wiki/plan.md Aşama 2).
-4. Gate eşiklerini ve ağırlıkları gerçek veriyle gözden geçir (bu dalda bilerek dokunulmadı).
 
 ## Açık konular
-- Ses dosyalarının temini kullanıcıda; araç indirme yapmaz. Kullanım koşulları kararı hâlâ kullanıcıda.
-- `ANALYSIS_VERSION` 2'de bırakıldı: sentetik değerler değişmedi, eski kayıtlar okunurken `synthetic` etiketleniyor.
-- Regression gate artık farklı analiz kaynaklı koşuları kıyaslamıyor; istenen davranış bu mu, onay bekliyor.
+- Chrome'da `localhost:1420` localStorage'ında 3 fixture parça kaldı (temizleme izni reddedildi). Tauri uygulamasının
+  verisi ayrı, etkilenmez. Temizlemek için: Chrome'da Settings > Gelişmiş > Veriyi Temizle.
+- Tauri penceresinde (WebView2) gözle doğrulama yapılmadı; aynı React kodu tarayıcıda görüldü.
+- sample-output'ta 24 çiftin hepsi `TEMPO_OUT_OF_RANGE` ile eleniyor (120 ve 100 BPM sentez parça). Gerçek veride
+  güven kapısından önce tempo kapısı darboğaz olabilir; rapor ikisini ayrı gösterir.
+- Transition sekmesi şarkı çalmazken "Önce bir şarkı çal" yanında "2 öneri" sayacı gösteriyor (eski sayım kalıyor).
+- Ses dosyalarının temini kullanıcıda; araç indirme yapmaz.
+- Regression gate farklı analiz kaynaklı koşuları kıyaslamıyor; istenen davranış bu mu, onay bekliyor.
 - Çıkarıcı `vocal-hit` / `scream-hit` üretmez; emin olmadığı momentte `other` + düşük güven verir.
-  Hard gate (`minEventConfidence` 0.45) bu momentleri eleyebilir; gerçek veride aday sayısına bakılmalı.
 - Tempo kestirilemeyen parça içe aktarmada reddedilir, sentetikte kalır.
-- `AGENTS.md` içindeki "commit mesajını yalnız kullanıcı yazar" kuralı metinde duruyor; bu oturum için
-  kararlar.md'de istisna kaydı var. Kural kalıcı değişecekse `AGENTS.md` güncellenmeli.
+- `AGENTS.md` "commit mesajını yalnız kullanıcı yazar" diyor; istisnalar dal bazında kararlar.md'de.
+  Kural kalıcı değişecekse `AGENTS.md` güncellenmeli.
 - macOS için yt-dlp ikilisi yok (değişmedi).
 
 ## Denendi, olmadı
 - Tempo için medyan vuruş aralığı: kare nicemlemesi yüzünden 120 BPM'i 117.5 verdi; doğru uydurmaya geçildi.
 - Kare düzeyinde RMS eğimiyle build-up: vuruş dalgalanması yüzünden tutmadı; 1 sn yumuşatma + korelasyon şartı eklendi.
+- Testte `execFileSync`: `tests/node-shims.d.ts` yalnız `execFile` tanımlıyor, smoke derlemesi kırıldı.
 - (Önceki oturum) Çoklu ajanla çalışma token bütçesini tüketti.

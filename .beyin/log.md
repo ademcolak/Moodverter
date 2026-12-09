@@ -12,3 +12,7 @@ Python 11 test. pipeline:quality, build ve uygulama bu ortamda koşulamadı.
 
 ## [2026-12-09] birlestir | Dal main'e alındı
 Üst ajan testleri yeniden koşup dalı `main`'e ileri sardı. Push kullanıcıda.
+
+## [2026-12-09] doğrulama | Arayüz ekranda görüldü, audio:report eklendi
+Dal: claude/gercek-veri-hazirlik. Vite dev + Chrome ile sentetik etiket ve "Ses Özellikleri Yükle" görüldü
+(düğme Settings > Gelişmiş altında). `pnpm run audio:report` eklendi, sample-output ile denendi. pipeline:quality geçti.
