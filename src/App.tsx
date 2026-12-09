@@ -39,6 +39,7 @@ import {
   getTransitionFeedbackModel,
   getTransitionRuntimeEvents,
   getTransitionRelevanceMap,
+  importAudioFeatures,
   LEARNING_BIAS_ENABLED,
   recordTransitionFeedback,
   recordTransitionRuntimeEvent,
@@ -464,6 +465,7 @@ function App() {
   const [isClearingLibrary, setIsClearingLibrary] = useState(false);
   const [isSubmittingUrl, setIsSubmittingUrl] = useState(false);
   const [isDatasetImporting, setIsDatasetImporting] = useState(false);
+  const [audioFeaturesImportSummary, setAudioFeaturesImportSummary] = useState<string | null>(null);
   const [datasetImportSummary, setDatasetImportSummary] = useState<string | null>(null);
   const [uiError, setUiError] = useState<string | null>(null);
   const [analysisStates, setAnalysisStates] = useState<Record<string, AnalysisState>>({});
@@ -508,6 +510,7 @@ function App() {
   const transitionPlaybackInFlightRef = useRef(false);
   const playlistImportCancelRequestedRef = useRef(false);
   const datasetImportInputRef = useRef<HTMLInputElement | null>(null);
+  const audioFeaturesImportInputRef = useRef<HTMLInputElement | null>(null);
   const warmedTransitionCandidateKeyRef = useRef<string | null>(null);
   const handoffPrimedCandidateKeyRef = useRef<string | null>(null);
   const autoTransitionLeadMsRef = useRef<number>(AUTO_TRANSITION_BASE_LEAD_MS);
@@ -933,6 +936,39 @@ function App() {
       setIsDatasetImporting(false);
     }
   }, [library, refreshLibrary]);
+
+  // tools/audio-features ciktisini ice aktarir; eslesen parcalar 'audio' kaynagina gecer.
+  const handleImportAudioFeaturesFile = useCallback(async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    setUiError(null);
+    setAudioFeaturesImportSummary(null);
+    try {
+      const parsed = JSON.parse(await file.text()) as unknown;
+      const summary = importAudioFeatures(parsed, {
+        knownTrackIds: library.map((track) => track.id),
+      });
+      if (!summary.ok) {
+        setUiError(`Ses özellikleri dosyası geçersiz: ${summary.errors.join(' ')}`);
+        return;
+      }
+      refreshAnalysisStates();
+      void refreshTransitionCandidates();
+      const notes = [
+        `${summary.importedTrackIds.length} şarkı gerçek ses analizine geçti`,
+        summary.skippedUnknownTrackIds.length > 0
+          ? `${summary.skippedUnknownTrackIds.length} kütüphanede yok`
+          : null,
+        summary.rejectedTracks.length > 0 ? `${summary.rejectedTracks.length} reddedildi` : null,
+      ].filter((note): note is string => note !== null);
+      setAudioFeaturesImportSummary(`${notes.join(', ')}.`);
+    } catch (error) {
+      console.error('Audio features import failed:', error);
+      setUiError('Ses özellikleri içe aktarılamadı. Dosya geçerli bir JSON olmalı.');
+    }
+  }, [library, refreshAnalysisStates, refreshTransitionCandidates]);
 
   const handlePlayFromLibrary = useCallback(async (trackId: string) => {
     setUiError(null);
@@ -2010,6 +2046,28 @@ function App() {
           {datasetImportSummary && (
             <span className="text-[10px] text-emerald-300 truncate">{datasetImportSummary}</span>
           )}
+        </div>
+        <input
+          ref={audioFeaturesImportInputRef}
+          type="file"
+          accept=".json,application/json"
+          className="hidden"
+          onChange={(event) => {
+            void handleImportAudioFeaturesFile(event);
+          }}
+        />
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => audioFeaturesImportInputRef.current?.click()}
+            className="px-3 py-2 border border-white/10 text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+            title="tools/audio-features/extract_features.py çıktısını seç; eşleşen şarkılar gerçek ses analizine geçer"
+          >
+            Ses Özellikleri Yükle
+          </button>
+          <span className="text-[10px] text-[var(--color-text-secondary)] truncate">
+            {audioFeaturesImportSummary ?? `Analiz: ${formatAnalysisSourceSummary(analysisSourceSummary)}`}
+          </span>
         </div>
       </div>
 
