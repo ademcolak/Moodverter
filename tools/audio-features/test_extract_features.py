@@ -162,6 +162,8 @@ def test_olay_tipi_sezgiseli_tik_ve_sessizlik_kirilmasi():
     first = silence_track["moments"][0]
     assert abs(first["timeMs"] - 6000) <= 150
     assert first["eventType"] == "silence-break"
+    # Sessizlikten çıkış sonrasındaki düz bölüm build-up sanılmamalı.
+    assert all(moment["eventType"] != "build-up" for moment in silence_track["moments"])
     # Vokal/çığlık bu sezgisellerle ayırt edilemez; hiç üretilmemeli.
     all_types = {m["eventType"] for t in data["document"]["tracks"] for m in t["moments"]}
     assert not all_types & {"vocal-hit", "scream-hit"}
@@ -175,6 +177,19 @@ def test_drop_ve_bolum_siniri_yuksek_bas_girisinde_bulunur():
     assert near_drop[0]["atSectionBoundary"] is True
     assert any(abs(boundary - 20000) <= 1000 for boundary in track["sectionBoundariesMs"])
     assert abs(track["tempoBpm"] - 120) / 120 <= 0.03
+
+
+def test_build_up_duzenli_yukseliste_bulunur():
+    workdir = fixture_data()["workdir"]
+    y, _ = synth_click_track(120, duration_sec=30.0)
+    t = np.arange(y.size) / SR
+    # 5. saniyeden 25. saniyeye -24 dB'den 0 dB'ye doğrusal (dB ölçeğinde) yükseliş.
+    gain_db = np.interp(t, [0.0, 5.0, 25.0, 30.0], [-24.0, -24.0, 0.0, 0.0])
+    path = workdir / "buildup.wav"
+    write_wav(path, y * 10 ** (gain_db / 20.0))
+    track = ef.extract_track_features(path, "buildup")
+    rising = [moment for moment in track["moments"] if 14000 <= moment["timeMs"] <= 24000]
+    assert rising and all(moment["eventType"] == "build-up" for moment in rising)
 
 
 def test_emin_olunmayan_durumda_other_doner():

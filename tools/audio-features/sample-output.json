@@ -417,8 +417,8 @@
             -0.194372,
             -0.175642
           ],
-          "eventConfidence": 0.4745,
-          "eventType": "build-up",
+          "eventConfidence": 0.85,
+          "eventType": "percussive-hit",
           "loudnessRmsDb": -29.402,
           "onsetStrength": 1.0,
           "timeMs": 12817

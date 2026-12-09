@@ -301,7 +301,10 @@ def extract_track_features(
     context = int(round(3.0 * frames_per_sec))
     guard = int(round(0.1 * frames_per_sec))
     slope_span = int(round(8.0 * frames_per_sec))
-    rms_db_frames = np.asarray(_to_db(rms))
+    # Eğim için 1 sn'lik hareketli ortalama: tek tek vuruşların dalgalanması eğimi bozmasın.
+    smooth_span = max(1, int(round(frames_per_sec)))
+    smooth_power = np.convolve(rms**2, np.ones(smooth_span) / smooth_span, mode="same")
+    rms_db_frames = np.asarray(_to_db(np.sqrt(smooth_power)))
 
     moments = []
     for frame in selected_frames:
@@ -313,7 +316,13 @@ def extract_track_features(
         slope = 0.0
         if frame - slope_start >= int(2 * frames_per_sec):
             segment = rms_db_frames[slope_start:frame]
-            slope = float(np.polyfit(frame_times[slope_start:frame], segment, 1)[0])
+            segment_times = frame_times[slope_start:frame]
+            # Yükseliş "düzenli" olmalı: pencere sessizlik içermemeli ve doğruya iyi uymalı.
+            # Aksi halde sessizlikten çıkış gibi basamaklar build-up sanılır.
+            if float(segment.min()) > -60.0 and float(np.std(segment)) > 1e-6:
+                correlation = float(np.corrcoef(segment_times, segment)[0, 1])
+                if math.isfinite(correlation) and correlation >= 0.7:
+                    slope = float(np.polyfit(segment_times, segment, 1)[0])
 
         local_beats = beat_times[np.abs(beat_times - time_sec) <= 8.0] if len(beat_times) else np.array([])
         bpm_local = _tempo_from_beats(local_beats) or tempo_bpm
