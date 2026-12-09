@@ -42,7 +42,17 @@ Manifest iki biçimde olabilir (göreli yollar manifest dosyasına göre çözü
 Seçenekler: `--max-moments` (parça başına en çok moment, varsayılan 12), `--min-gap-sec`
 (momentler arası en az süre, varsayılan 6).
 
-Çıkan dosya uygulamada kütüphane sekmesindeki **Ses Özellikleri Yükle** düğmesiyle içe aktarılır.
+Çıkan dosya uygulamada **Settings > Gelişmiş > Dataset & Veri** altındaki **Ses Özellikleri Yükle**
+düğmesiyle içe aktarılır.
+
+İçe aktarmadan önce dosyanın hard gate karşısındaki durumuna bakmak için (depo kökünde):
+
+```bash
+pnpm run audio:report -- --input features.json
+```
+
+Olay tipi başına moment sayısını, `minEventConfidence` altında kalan momentleri ve parçalar arası
+kaynak->hedef çiftlerinden kaçının hard gate'i geçtiğini (ret nedenleriyle) yazar. Yalnız sayar.
 
 ## Çıktı şeması (`moodverter.audio-features`, `schemaVersion: 1`)
 
