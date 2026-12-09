@@ -7,3 +7,5 @@ export * from './benchmark-seeds';
 export * from './benchmark-guard';
 export * from './retrieval-index';
 export type { TransitionAnalysisProvider, TransitionAnalysisTrackInput } from './analyzer';
+export * from './audio-features';
+export * from './audio-features-import';
