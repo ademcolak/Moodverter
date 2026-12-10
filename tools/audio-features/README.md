@@ -15,8 +15,19 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Python 3.10+ gerekir. `.wav`, `.flac`, `.ogg` doğrudan okunur; `.mp3`/`.m4a`/`.opus` için sistemde
-kurulu çözücülere (libsndfile sürümü ya da ffmpeg) ihtiyaç olabilir.
+Python 3.10+ gerekir.
+
+**Desteklenen biçimler.** Klasör modu şu uzantıları alır: `.wav`, `.flac`, `.ogg`, `.mp3`, `.m4a`,
+`.aac`, `.opus`.
+
+- `.wav`, `.flac`, `.ogg`, `.mp3`, `.opus`: libsndfile ile doğrudan okunur (`soundfile` paketiyle gelir;
+  mp3 ve opus için libsndfile 1.1+ gerekir).
+- `.m4a`, `.aac`: libsndfile okuyamaz; librosa `audioread` üzerinden **ffmpeg**'e düşer. `ffmpeg`
+  PATH'te değilse bu dosyalar `failures[]` listesine `NoBackendError` ile yazılır, diğerleri işlenir.
+
+Sentez sinyalden ffmpeg ile üretilen dosyalarla denendi (Windows, libsndfile 1.2.2, librosa 0.11).
+Kayıplı biçimlerde süre birkaç ms, moment sayısı bir iki adet oynayabilir; tempo aynı kalır.
+librosa'nın `audioread` yolu 1.0 sürümünde kalkacak; `requirements.txt` bu yüzden `<0.12` ile sınırlı.
 
 ## Kullanım
 
@@ -89,7 +100,8 @@ doğrulandı, gerçek müzikle henüz kalibre edilmedi.
 
 Testler ses indirmez; bilinen BPM'de tık dizisi + ton sentezler ve şunları doğrular: tempo ±%3,
 vuruş/moment zamanlarının tıklarla örtüşmesi, aynı girdiyle bayt düzeyinde aynı çıktı, şema ve
-boyutlar, sessizlik kırılması ve drop sezgiselleri.
+boyutlar, sessizlik kırılması ve drop sezgiselleri. Bir test wav'ı ffmpeg ile mp3/m4a/flac'a çevirip
+okur; ffmpeg yoksa atlanır.
 
 ```bash
 python -m pytest -q            # bu klasörde

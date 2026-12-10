@@ -409,8 +409,11 @@ def run(input_dir: str | None, manifest: str | None, output: str, max_moments: i
                 extract_track_features(path, track_id, max_moments=max_moments, min_gap_sec=min_gap_sec)
             )
         except Exception as error:  # tek dosya hatası tüm koşuyu düşürmesin
-            failures.append({"trackId": track_id, "error": f"{type(error).__name__}: {error}"})
-            print(f"  HATA: {error}", file=sys.stderr)
+            message = f"{type(error).__name__}: {error}"
+            if type(error).__name__ == "NoBackendError":  # audioread: mesajı boş gelir
+                message += "çözücü bulunamadı; .m4a/.aac için ffmpeg PATH'te olmalı."
+            failures.append({"trackId": track_id, "error": message})
+            print(f"  HATA: {message}", file=sys.stderr)
 
     document = build_document(tracks, failures)
     output_path = Path(output)

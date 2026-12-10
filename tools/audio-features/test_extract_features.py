@@ -10,7 +10,10 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 import tempfile
+import unittest
 from pathlib import Path
 
 import numpy as np
@@ -217,6 +220,24 @@ def test_dosya_adi_esleme_manifest_ve_hata_kaydi():
     assert document["tracks"][0] == reference
 
 
+def test_sikistirilmis_bicimler_okunur():
+    """mp3/m4a/flac: wav'dan ffmpeg ile üretilir; ffmpeg yoksa atlanır (m4a zaten ffmpeg ile çözülür)."""
+    if not shutil.which("ffmpeg"):
+        raise unittest.SkipTest("ffmpeg PATH'te yok")
+    workdir = Path(tempfile.mkdtemp(prefix="mv-audio-formats-"))
+    y, _ = synth_click_track(120, duration_sec=20.0)
+    write_wav(workdir / "kaynak.wav", y)
+    for extension in (".mp3", ".m4a", ".flac"):
+        path = workdir / f"click{extension}"
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-i", str(workdir / "kaynak.wav"), str(path)], check=True
+        )
+        track = ef.extract_track_features(path, "click")
+        assert abs(track["tempoBpm"] - 120) / 120 <= 0.03, f"{extension} tempo {track['tempoBpm']}"
+        assert abs(track["durationMs"] - 20000) <= 100, f"{extension} sure {track['durationMs']}"
+        assert track["moments"], f"{extension} moment yok"
+
+
 def test_betik_ag_ya_da_indirme_araci_kullanmaz():
     source = Path(ef.__file__).read_text(encoding="utf-8")
     assert not re.search(r"^\s*(import|from)\s+(requests|urllib|http|socket|subprocess|yt_dlp)\b", source, re.M)
@@ -229,6 +250,8 @@ if __name__ == "__main__":
             try:
                 function()
                 print(f"ok   {name}")
+            except unittest.SkipTest as skipped:
+                print(f"skip {name}: {skipped}")
             except AssertionError as error:
                 failed += 1
                 print(f"FAIL {name}: {error}")
