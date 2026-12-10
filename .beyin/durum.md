@@ -1,8 +1,8 @@
 # Durum
-Tarih: 2026-12-10 · Dal: claude/ses-bicimleri-kutuphane-girisi · Son commit: 474361a (+ bu kayıt) · Yazan: Claude
+Tarih: 2026-12-10 · Dal: claude/ses-bicimleri-kutuphane-girisi · Son commit: 0e5f865 (+ bu kayıt) · Yazan: Claude
 
 ## Şu an
-Dal `main`'den (b739c7d) açıldı; üç commit + bu checkpoint var. `main`'e alınmadı, push edilmedi.
+Dal `main`'den (b739c7d) açıldı; dört commit + checkpoint var. `main`'e alınmadı, push edilmedi.
 Doğrulama (Windows, Node 24): `pnpm run pipeline:quality` geçti; Python testleri 12/12 (pytest ve doğrudan koşucu).
 Gerçek ses dosyaları ve etiketli set hâlâ kullanıcıda. Eşiklere, ağırlıklara, scoring koduna, baseline'a dokunulmadı.
 
@@ -10,7 +10,7 @@ Gerçek ses dosyaları ve etiketli set hâlâ kullanıcıda. Eşiklere, ağırl�
 - Çıkarıcı sentez sinyalden ffmpeg ile üretilen `.mp3`, `.m4a`, `.flac`, `.ogg`, `.opus`, `.aac` dosyalarını okudu
   (0 hata, tempo 120 ±0,02). Okuma kodu değişmedi.
   - `.wav/.flac/.ogg/.mp3/.opus`: libsndfile (1.2.2). `.m4a/.aac`: librosa `audioread` üzerinden ffmpeg.
-  - ffmpeg PATH'te yokken m4a/aac `NoBackendError` verir; mesajı boştu, hata kaydına açıklama eklendi.
+  - ffmpeg PATH'te yokken m4a/aac `NoBackendError` verir (bozuk dosya da); mesajı boştu, hata kaydına açıklama eklendi.
   - Yeni test wav'ı mp3/m4a/flac'a çevirip okur; ffmpeg yoksa atlanır. README'de biçim listesi var.
 - "Ses Özellikleri Yükle" Kütüphane sekmesinin başlığına eklendi; Settings'teki duruyor. İkisi aynı gizli dosya
   girdisini açar (girdi `AppFrame` altına taşındı). Sonuç özeti Kütüphane'de de yazıyor.
