@@ -2047,15 +2047,6 @@ function App() {
             <span className="text-[10px] text-emerald-300 truncate">{datasetImportSummary}</span>
           )}
         </div>
-        <input
-          ref={audioFeaturesImportInputRef}
-          type="file"
-          accept=".json,application/json"
-          className="hidden"
-          onChange={(event) => {
-            void handleImportAudioFeaturesFile(event);
-          }}
-        />
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -2336,6 +2327,8 @@ function App() {
           void handleClearAllFromLibrary();
         }}
         analysisStates={analysisStates}
+        audioFeaturesImportSummary={audioFeaturesImportSummary}
+        onImportAudioFeatures={() => audioFeaturesImportInputRef.current?.click()}
         onPlayTrack={(trackId) => {
           void handlePlayFromLibrary(trackId);
         }}
@@ -2421,6 +2414,16 @@ function App() {
         />
       )}
     >
+      {/* Kütüphane ve Settings düğmeleri aynı girdiyi açar; bu yüzden sekmeden bağımsız durur. */}
+      <input
+        ref={audioFeaturesImportInputRef}
+        type="file"
+        accept=".json,application/json"
+        className="hidden"
+        onChange={(event) => {
+          void handleImportAudioFeaturesFile(event);
+        }}
+      />
       {pageContent}
     </AppFrame>
   );

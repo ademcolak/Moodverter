@@ -30,6 +30,8 @@ export interface LibraryPageProps {
   isClearingLibrary: boolean;
   onClearAllTracks: () => void;
   analysisStates: Record<string, AnalysisState>;
+  audioFeaturesImportSummary: string | null;
+  onImportAudioFeatures: () => void;
   onPlayTrack: (trackId: string) => void;
   onRemoveTrack: (trackId: string) => void;
   onSelectSearchResult: (track: YouTubeSearchResult) => void;
@@ -57,6 +59,8 @@ export function LibraryPage({
   isClearingLibrary,
   onClearAllTracks,
   analysisStates,
+  audioFeaturesImportSummary,
+  onImportAudioFeatures,
   onPlayTrack,
   onRemoveTrack,
   onSelectSearchResult,
@@ -101,6 +105,14 @@ export function LibraryPage({
             </button>
             <button
               type="button"
+              onClick={onImportAudioFeatures}
+              className="btn btn--md btn--ghost"
+              title="tools/audio-features/extract_features.py çıktısını seç; eşleşen şarkılar gerçek ses analizine geçer"
+            >
+              Ses Özellikleri Yükle
+            </button>
+            <button
+              type="button"
               onClick={() => setIsAddModalOpen(true)}
               className="btn btn--md btn--ghost"
             >
@@ -108,6 +120,9 @@ export function LibraryPage({
             </button>
           </div>
         </div>
+        {audioFeaturesImportSummary && (
+          <div className="mb-2 text-[11px] text-emerald-300">{audioFeaturesImportSummary}</div>
+        )}
 
         {tracks.length === 0 ? (
           <div className="flex-1 flex items-center justify-center text-sm text-[var(--color-text-secondary)]">
