@@ -11,8 +11,8 @@ import {
   setTransitionRelevanceMap,
   type BaselineEvaluationResult,
   type TransitionRelevanceMap,
-} from '../src/services/transition';
-import { installBrowserMocks, resetBrowserMocks } from './helpers/browser-mocks';
+} from '../../src/services/transition';
+import { installBrowserMocks, resetBrowserMocks } from '../../tests/helpers/browser-mocks';
 
 interface InputTrack {
   id: string;

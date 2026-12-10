@@ -8,7 +8,7 @@ import {
   audioFeaturesTrackToNodes,
   parseAudioFeaturesDocument,
   type TransitionNode,
-} from '../src/services/transition';
+} from '../../src/services/transition';
 
 function increment(counter: Map<string, number>, key: string): void {
   counter.set(key, (counter.get(key) ?? 0) + 1);

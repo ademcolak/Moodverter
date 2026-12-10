@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { buildEvaluationProgressReport, type AnalysisState } from '../src/services/transition';
-import type { TransitionRelevanceMap } from '../src/services/transition';
+import { buildEvaluationProgressReport, type AnalysisState } from '../../src/services/transition';
+import type { TransitionRelevanceMap } from '../../src/services/transition';
 
 interface ReportInputFile {
   seedTrackIds?: string[];

@@ -7,7 +7,7 @@ import test from 'node:test';
 
 function runCli(args: string[]): Promise<{ stdout: string; stderr: string }> {
   const workspaceRoot = path.resolve(__dirname, '..', '..');
-  const cliPath = path.resolve(__dirname, 'runtime-drift-report.cli.js');
+  const cliPath = path.resolve(__dirname, '../tools/cli/runtime-drift-report.cli.js');
 
   return new Promise((resolve, reject) => {
     execFile(process.execPath, [cliPath, ...args], { cwd: workspaceRoot }, (error, stdout, stderr) => {

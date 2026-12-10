@@ -22,7 +22,7 @@ const FIXTURE_TRACKS: FixtureTrack[] = [
 
 function runCli(args: string[]): Promise<{ stdout: string; stderr: string }> {
   const workspaceRoot = path.resolve(__dirname, '..', '..');
-  const cliPath = path.resolve(__dirname, 'tuning-loop.cli.js');
+  const cliPath = path.resolve(__dirname, '../tools/cli/tuning-loop.cli.js');
 
   return new Promise((resolve, reject) => {
     execFile(process.execPath, [cliPath, ...args], { cwd: workspaceRoot }, (error, stdout, stderr) => {

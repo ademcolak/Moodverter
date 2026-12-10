@@ -184,6 +184,7 @@ Bu kurallarin büyük kismi `src/App.tsx` ve `src/services/transition/service.ts
   - benchmark seed/gap helper kurallari
 - `tests/tuning-loop-cli.smoke.test.ts`
   - tuning CLI artifact ve search mode
+  - CLI'larin kendisi `tools/cli/*.cli.ts` altinda (test degil, arac); smoke derlemesi `.smoke-dist/tools/cli/` altina cikarir
 - `tests/quality-guardrails.smoke.test.ts`
   - `qa:auto` ve `pipeline:quality` script sirasinin bozulmamasi
 

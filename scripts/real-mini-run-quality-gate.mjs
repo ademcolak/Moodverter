@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const CLI_PATH = path.resolve(ROOT, '.smoke-dist/tests/tuning-loop.cli.js');
+const CLI_PATH = path.resolve(ROOT, '.smoke-dist/tools/cli/tuning-loop.cli.js');
 const REAL_MINI_RUN_SEED_COUNT = 10;
 
 const TRACKS = Array.from({ length: 14 }, (_, index) => {

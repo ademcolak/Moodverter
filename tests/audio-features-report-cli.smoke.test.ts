@@ -5,7 +5,7 @@ import test from 'node:test';
 
 function runCli(args: string[]): Promise<string> {
   const workspaceRoot = path.resolve(__dirname, '..', '..');
-  const cliPath = path.resolve(__dirname, 'audio-features-report.cli.js');
+  const cliPath = path.resolve(__dirname, '../tools/cli/audio-features-report.cli.js');
   return new Promise((resolve, reject) => {
     execFile(process.execPath, [cliPath, ...args], { cwd: workspaceRoot }, (error, stdout, stderr) => {
       if (error) {

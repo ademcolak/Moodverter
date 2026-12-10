@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const CLI_PATH = path.resolve(ROOT, '.smoke-dist/tests/tuning-loop.cli.js');
+const CLI_PATH = path.resolve(ROOT, '.smoke-dist/tools/cli/tuning-loop.cli.js');
 
 const FIXTURE_TRACKS = [
   { id: 'trk-1', name: 'Pulse Avenue', artist: 'Unit A', durationMs: 182000 },

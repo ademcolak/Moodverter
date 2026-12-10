@@ -7,8 +7,8 @@ import {
   findTransitionCandidates,
   runBaselineEvaluation,
   type BaselineEvaluationResult,
-} from '../src/services/transition';
-import { installBrowserMocks, resetBrowserMocks } from './helpers/browser-mocks';
+} from '../../src/services/transition';
+import { installBrowserMocks, resetBrowserMocks } from '../../tests/helpers/browser-mocks';
 
 interface CliArgs {
   outputPath: string | null;
