@@ -20,3 +20,21 @@ Kapsam: Yalnız `claude/gercek-analiz` dalı. `main` dalına dokunulmaz, birleş
 Neden: Üst ajan bu görevde commit atılmasını açıkça istedi. "[2026-12-09] Bu oturumda asistan commit atar"
 kararının kapsamını genişletir; `AGENTS.md` kural metni değiştirilmedi.
 Kapsam: Yalnız `claude/gercek-veri-hazirlik` dalı. `main` dalına dokunulmaz, birleştirme ve push yapılmaz.
+
+## [2026-12-10] Asistan commit istisnası `claude/ses-bicimleri-kutuphane-girisi` dalına genişledi
+Neden: Üst ajan bu görevde ayrı commit'ler atılmasını açıkça istedi. "[2026-12-09] Bu oturumda asistan commit atar"
+kararının kapsamını genişletir; `AGENTS.md` kural metni değiştirilmedi.
+Kapsam: Yalnız `claude/ses-bicimleri-kutuphane-girisi` dalı. Alt ajan `main`'e birleştirmez, push yapmaz.
+
+## [2026-12-10] Yetki notu (üst ajanın yorumu)
+Kullanıcı 2026-12-10'da "her şeye yetkin var, inisiyatif al" dedi. Üst ajanın yorumu: bu commit, merge, push ve geri
+alınabilir tasarım kararlarını kapsar. Eşik/ağırlık ayarı ve gerçek baseline gerçek ses dosyalarını bekler.
+Not: Bu, kullanıcının sözünün üst ajanca aktarılmış halidir; alt ajan kullanıcıdan doğrudan duymadı.
+
+## [2026-12-10] m4a/aac için çıkarıcıya ffmpeg alt süreci eklenmedi
+Neden: librosa'nın `audioread` yolu ffmpeg PATH'teyken m4a/aac'ı zaten okuyor; yeni kod ve bağımlılık gerekmedi.
+Kapsam: `requirements.txt` librosa `<0.12` iken geçerli. librosa 1.0'a geçilirse bu karar yeniden ele alınır.
+
+## [2026-12-10] Transition sayacı yalnız gösterimde düzeltildi
+Neden: Bir şey çalmazken seed `library[0]`'a düşer ve adaylar gerçekten hesaplanır; seed'i kullanan başka akışlar incelenmedi, o yüzden dokunulmadı.
+Kapsam: `TransitionPage` sayacı `currentTrack` yokken gizler. Seed ve aday hesabı değişmedi.

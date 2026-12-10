@@ -18,3 +18,8 @@ Dal: claude/gercek-veri-hazirlik. Vite dev + Chrome ile sentetik etiket ve "Ses 
 (düğme Settings > Gelişmiş altında). `pnpm run audio:report` eklendi, sample-output ile denendi. pipeline:quality geçti.
 
 ## [2026-12-09] birleştirme | claude/gercek-veri-hazirlik doğrulandı, main'e alındı, push edildi; CI yeşil.
+
+## [2026-12-10] geliştirme | Ses biçimleri sınandı, Kütüphane'ye yükleme girişi, sayaç düzeltmesi
+Dal: claude/ses-bicimleri-kutuphane-girisi. Sentez mp3/m4a/flac/ogg/opus/aac okundu (m4a/aac ffmpeg ister), test ve
+README eklendi. "Ses Özellikleri Yükle" Kütüphane başlığına da kondu. Transition'da çalmazken sayaç gizlendi.
+İkisi Chrome'da görüldü. pipeline:quality geçti, Python 12 test.

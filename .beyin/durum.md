@@ -1,44 +1,47 @@
 # Durum
-Tarih: 2026-12-09 · Dal: main · Son commit: 3525a4e (+ bu kayıt) · Yazan: Claude
+Tarih: 2026-12-10 · Dal: claude/ses-bicimleri-kutuphane-girisi · Son commit: 474361a (+ bu kayıt) · Yazan: Claude
 
 ## Şu an
-`main` (9f397d2) origin'e push edildi, CI yeşil. `claude/gercek-veri-hazirlik` üst ajanca doğrulanıp `main`'e alındı ve push edildi; CI yine yeşil.
-Chrome'da `localhost:1420` localStorage'ında doğrulamadan kalan 3 uydurma parça duruyor (kullanıcı temizleyecek).
-Arayüz parçaları ekranda görüldü, gerçek veri için sayım komutu hazır. Gerçek ses dosyaları hâlâ kullanıcıda;
-eşiklere dokunulmadı, gerçek baseline koşulmadı.
-Doğrulama (Windows, Node 24): `pnpm run pipeline:quality` geçti (build ve smoke dahil).
+Dal `main`'den (b739c7d) açıldı; üç commit + bu checkpoint var. `main`'e alınmadı, push edilmedi.
+Doğrulama (Windows, Node 24): `pnpm run pipeline:quality` geçti; Python testleri 12/12 (pytest ve doğrudan koşucu).
+Gerçek ses dosyaları ve etiketli set hâlâ kullanıcıda. Eşiklere, ağırlıklara, scoring koduna, baseline'a dokunulmadı.
 
 ## Yapılan
-- Arayüz doğrulaması, vite dev (1420) + Chrome ile; Tauri penceresi açılmadı (görecek araç yok).
-  - "Ses Özellikleri Yükle" **Settings > Gelişmiş > Dataset & Veri** altında, Kütüphane sekmesinde değil.
-    README düzeltildi.
-  - Boş kütüphanede `sample-output.json`: "0 şarkı gerçek ses analizine geçti, 2 kütüphanede yok."
-  - Üç fixture parça "Dataset JSON Yükle" ile eklenince Transition sekmesinde amber "Sentetik analiz" etiketi;
-    sample-output yeniden yüklenince "2 şarkı gerçek ses analizine geçti." ve etiket "Kısmen sentetik analiz".
-- `pnpm run audio:report -- --input <features.json>`: olay tipi başına moment, `minEventConfidence` altındaki
-  moment, parçalar arası kaynak->hedef çiftlerinden hard gate'i geçenler ve ret nedenleri.
-  Uygulamanın `applyHardGate` ve varsayılan eşiklerini kullanır. Smoke testi var.
+- Çıkarıcı sentez sinyalden ffmpeg ile üretilen `.mp3`, `.m4a`, `.flac`, `.ogg`, `.opus`, `.aac` dosyalarını okudu
+  (0 hata, tempo 120 ±0,02). Okuma kodu değişmedi.
+  - `.wav/.flac/.ogg/.mp3/.opus`: libsndfile (1.2.2). `.m4a/.aac`: librosa `audioread` üzerinden ffmpeg.
+  - ffmpeg PATH'te yokken m4a/aac `NoBackendError` verir; mesajı boştu, hata kaydına açıklama eklendi.
+  - Yeni test wav'ı mp3/m4a/flac'a çevirip okur; ffmpeg yoksa atlanır. README'de biçim listesi var.
+- "Ses Özellikleri Yükle" Kütüphane sekmesinin başlığına eklendi; Settings'teki duruyor. İkisi aynı gizli dosya
+  girdisini açar (girdi `AppFrame` altına taşındı). Sonuç özeti Kütüphane'de de yazıyor.
+- Transition sekmesinde şarkı çalmazken "N öneri" sayacı gizlendi. Sayım eski değildi: bir şey çalmazken seed
+  `library[0]`'a düşüyor ve adaylar ona göre hesaplanıyor. Seed mantığı değişmedi, yalnız gösterim.
+- Ekranda görüldü (vite 1420 + Chrome): Kütüphane başlığında düğme; `sample-output.json` yüklenince
+  "2 şarkı gerçek ses analizine geçti."; Transition'da "Önce bir şarkı çal" varken sayaç yok, etiket duruyor.
 
 ## Sıradaki
-1. Kullanıcı ses dosyalarını verince:
+1. Üst ajan dalı gözden geçirip `main`'e alır.
+2. Kullanıcı ses dosyalarını verince:
    `python tools/audio-features/extract_features.py --input-dir <klasör> --output features.json`
-   ardından `pnpm run audio:report -- --input features.json`.
-2. Rapora göre sezgisel ve gate eşiklerini gözden geçir (kullanıcı kararıyla).
-3. Etiketli seti 10+ seed x 2 hedefe çıkar; yeni `scopeId` ile ilk gerçek baseline (wiki/plan.md Aşama 2).
+   ardından `pnpm run audio:report -- --input features.json`, sonra Kütüphane > Ses Özellikleri Yükle.
+
+## Gerçek ses bekleyen işler
+- Gerçek mp3/m4a dosyalarıyla okuma: etiket, kapak resmi, ALAC m4a, değişken bit hızı denenmedi (yalnız sentez).
+- Sezgisel eşiklerin ve gate eşiklerinin gözden geçirilmesi (kullanıcı kararıyla).
+- Skor ağırlıkları ve penalty ayarı.
+- Etiketli set (10+ seed x 2 hedef), yeni `scopeId` ile ilk gerçek baseline (wiki/plan.md Aşama 2).
+- Tempo kapısının gerçek veride darboğaz olup olmadığı (sample-output'ta 24 çiftin hepsi `TEMPO_OUT_OF_RANGE`).
 
 ## Açık konular
-- Chrome'da `localhost:1420` localStorage'ında 3 fixture parça kaldı (temizleme izni reddedildi). Tauri uygulamasının
-  verisi ayrı, etkilenmez. Temizlemek için: Chrome'da Settings > Gelişmiş > Veriyi Temizle.
-- Tauri penceresinde (WebView2) gözle doğrulama yapılmadı; aynı React kodu tarayıcıda görüldü.
-- sample-output'ta 24 çiftin hepsi `TEMPO_OUT_OF_RANGE` ile eleniyor (120 ve 100 BPM sentez parça). Gerçek veride
-  güven kapısından önce tempo kapısı darboğaz olabilir; rapor ikisini ayrı gösterir.
-- Transition sekmesi şarkı çalmazken "Önce bir şarkı çal" yanında "2 öneri" sayacı gösteriyor (eski sayım kalıyor).
-- Ses dosyalarının temini kullanıcıda; araç indirme yapmaz.
+- Sayaç şarkı çalarken ekranda görülmedi: fixture parçalar gerçek YouTube kimliği değil, çalmıyor.
+- Tauri penceresinde (WebView2) gözle doğrulama yok; aynı React kodu tarayıcıda görüldü.
+- Chrome'da `localhost:1420` localStorage'ında 3 fixture parça duruyor; ikisi artık `audio` kaynaklı.
+  Temizlemek için: Kütüphane > Tümünü Kaldır.
+- m4a/aac yolu librosa 1.0'da kalkacak `audioread`'e dayanıyor; `requirements.txt` `<0.12` ile sınırlı, şimdilik
+  engel değil. Yükseltmede ffmpeg alt süreciyle çözme gerekir.
 - Regression gate farklı analiz kaynaklı koşuları kıyaslamıyor; istenen davranış bu mu, onay bekliyor.
-- Çıkarıcı `vocal-hit` / `scream-hit` üretmez; emin olmadığı momentte `other` + düşük güven verir.
-- Tempo kestirilemeyen parça içe aktarmada reddedilir, sentetikte kalır.
-- `AGENTS.md` "commit mesajını yalnız kullanıcı yazar" diyor; istisnalar dal bazında kararlar.md'de.
-  Kural kalıcı değişecekse `AGENTS.md` güncellenmeli.
+- Çıkarıcı `vocal-hit` / `scream-hit` üretmez. Tempo kestirilemeyen parça içe aktarmada reddedilir.
+- `AGENTS.md` "commit mesajını yalnız kullanıcı yazar" diyor; istisnalar kararlar.md'de. Kural metni değişmedi.
 - macOS için yt-dlp ikilisi yok (değişmedi).
 
 ## Denendi, olmadı
