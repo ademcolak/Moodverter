@@ -23,3 +23,5 @@ Dal: claude/gercek-veri-hazirlik. Vite dev + Chrome ile sentetik etiket ve "Ses 
 Dal: claude/ses-bicimleri-kutuphane-girisi. Sentez mp3/m4a/flac/ogg/opus/aac okundu (m4a/aac ffmpeg ister), test ve
 README eklendi. "Ses Özellikleri Yükle" Kütüphane başlığına da kondu. Transition'da çalmazken sayaç gizlendi.
 İkisi Chrome'da görüldü. pipeline:quality geçti, Python 12 test.
+
+## [2026-12-10] birleştirme | claude/ses-bicimleri-kutuphane-girisi doğrulandı, main'e alındı, push edildi; CI yeşil. pytest.ini eklendi (m4a testi yakalama açıkken kırılıyordu).

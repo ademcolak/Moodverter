@@ -1,8 +1,8 @@
 # Durum
-Tarih: 2026-12-10 · Dal: claude/ses-bicimleri-kutuphane-girisi · Son commit: 0e5f865 (+ bu kayıt) · Yazan: Claude
+Tarih: 2026-12-10 · Dal: main · Son commit: 40bdf54 (+ bu kayıt) · Yazan: Claude
 
 ## Şu an
-Dal `main`'den (b739c7d) açıldı; dört commit + checkpoint var. `main`'e alınmadı, push edilmedi.
+`claude/ses-bicimleri-kutuphane-girisi` üst ajanca okunup doğrulandı, `main`'e alındı, push edildi; CI yeşil. Üst ajan `tools/audio-features/pytest.ini` ekledi: pytest çıktı yakalarken m4a testi Windows'ta kırılıyordu (`-s` ile geçiyor).
 Doğrulama (Windows, Node 24): `pnpm run pipeline:quality` geçti; Python testleri 12/12 (pytest ve doğrudan koşucu).
 Gerçek ses dosyaları ve etiketli set hâlâ kullanıcıda. Eşiklere, ağırlıklara, scoring koduna, baseline'a dokunulmadı.
 
