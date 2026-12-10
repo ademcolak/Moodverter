@@ -25,3 +25,9 @@ README eklendi. "Ses Özellikleri Yükle" Kütüphane başlığına da kondu. Tr
 İkisi Chrome'da görüldü. pipeline:quality geçti, Python 12 test.
 
 ## [2026-12-10] birleştirme | claude/ses-bicimleri-kutuphane-girisi doğrulandı, main'e alındı, push edildi; CI yeşil. pytest.ini eklendi (m4a testi yakalama açıkken kırılıyordu).
+
+## [2026-12-10] geliştirme | Yerel veri yedeği ve CLI taşıma
+Dal: claude/yedek-ve-cli-tasima (fac0d33, 9a960f7). CLI'lar `tools/cli/` altına taşındı. Settings > Gelişmiş'e
+"Verileri Dışa Aktar / İçe Aktar" eklendi, saf mantık `local-data-backup.ts` içinde, 4 smoke test. Chrome'da
+dışa aktarma, bozuk/yabancı dosya hatası, onay ve geri yükleme görüldü. pipeline:quality, build, cargo check geçti;
+smoke 110, Python 12. Tauri penceresinde denenmedi.

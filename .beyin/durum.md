@@ -1,51 +1,59 @@
 # Durum
-Tarih: 2026-12-10 · Dal: main · Son commit: 40bdf54 (+ bu kayıt) · Yazan: Claude
+Tarih: 2026-12-10 · Dal: claude/yedek-ve-cli-tasima (main'e alınmadı, push yok) · Son commit: 9a960f7 (+ bu kayıt) · Yazan: Claude
 
 ## Şu an
-`claude/ses-bicimleri-kutuphane-girisi` üst ajanca okunup doğrulandı, `main`'e alındı, push edildi; CI yeşil. Üst ajan `tools/audio-features/pytest.ini` ekledi: pytest çıktı yakalarken m4a testi Windows'ta kırılıyordu (`-s` ile geçiyor).
-Doğrulama (Windows, Node 24): `pnpm run pipeline:quality` geçti; Python testleri 12/12 (pytest ve doğrudan koşucu).
-Gerçek ses dosyaları ve etiketli set hâlâ kullanıcıda. Eşiklere, ağırlıklara, scoring koduna, baseline'a dokunulmadı.
+Sen yokken ajanlar çalıştı. Eşiklere, skor ağırlıklarına, scoring/karar koduna ve baseline'a dokunulmadı.
+`main` = origin (d2566e4), CI yeşil. Bu dalda iki commit var, `main`'den ayrı duruyor.
+Son doğrulama (Windows, Node 24): `pnpm run pipeline:quality`, `pnpm run build`, `cargo check` geçti; smoke 110/110, Python 12/12.
 
-## Yapılan
-- Çıkarıcı sentez sinyalden ffmpeg ile üretilen `.mp3`, `.m4a`, `.flac`, `.ogg`, `.opus`, `.aac` dosyalarını okudu
-  (0 hata, tempo 120 ±0,02). Okuma kodu değişmedi.
-  - `.wav/.flac/.ogg/.mp3/.opus`: libsndfile (1.2.2). `.m4a/.aac`: librosa `audioread` üzerinden ffmpeg.
-  - ffmpeg PATH'te yokken m4a/aac `NoBackendError` verir (bozuk dosya da); mesajı boştu, hata kaydına açıklama eklendi.
-  - Yeni test wav'ı mp3/m4a/flac'a çevirip okur; ffmpeg yoksa atlanır. README'de biçim listesi var.
-- "Ses Özellikleri Yükle" Kütüphane sekmesinin başlığına eklendi; Settings'teki duruyor. İkisi aynı gizli dosya
-  girdisini açar (girdi `AppFrame` altına taşındı). Sonuç özeti Kütüphane'de de yazıyor.
-- Transition sekmesinde şarkı çalmazken "N öneri" sayacı gizlendi. Sayım eski değildi: bir şey çalmazken seed
-  `library[0]`'a düşüyor ve adaylar ona göre hesaplanıyor. Seed mantığı değişmedi, yalnız gösterim.
-- Ekranda görüldü (vite 1420 + Chrome): Kütüphane başlığında düğme; `sample-output.json` yüklenince
-  "2 şarkı gerçek ses analizine geçti."; Transition'da "Önce bir şarkı çal" varken sayaç yok, etiket duruyor.
+## Ajan kararıyla yapılan, main'de
+Hiçbirini sen istemedin. Geri almak için ilgili commit'i `git revert` etmek yeter.
+- 9f397d2: `pipeline:quality` Windows'ta node yolu boşluk içerince kırılıyordu, düzeltildi.
+- 9a353b4: `pnpm run audio:report -- --input <json>`. Çıkarıcı çıktısında moment ve hard gate sayımı.
+- f6e9e41: Kütüphane başlığında "Ses Özellikleri Yükle" (Settings'teki de duruyor).
+- 474361a: Transition'da şarkı çalmazken "N öneri" sayacı gizlendi. Yalnız gösterim.
+- 9586c53, 0e5f865, 40bdf54: mp3/m4a/flac okuma testi, hata notu, `pytest.ini` (`-s`; m4a testi Windows'ta yakalama açıkken kırılıyordu).
 
-## Sıradaki
-1. Üst ajan dalı gözden geçirip `main`'e alır.
-2. Kullanıcı ses dosyalarını verince:
-   `python tools/audio-features/extract_features.py --input-dir <klasör> --output features.json`
-   ardından `pnpm run audio:report -- --input features.json`, sonra Kütüphane > Ses Özellikleri Yükle.
+## Ajan kararıyla yapılan, bu dalda (main'de değil)
+- fac0d33: Altı CLI `tests/` altından `tools/cli/` altına taşındı. İçerik aynı, yalnız yollar değişti. `pnpm run ...` komutları aynı.
+- 9a960f7: Settings > Gelişmiş > Dataset & Veri altında "Verileri Dışa Aktar" / "Verileri İçe Aktar".
+  - Dışa aktarma `moodverter_` önekli tüm localStorage anahtarlarını `moodverter-yedek-<tarih>.json` olarak indirir.
+  - İçe aktarma dosyayı doğrular, sayfa içi onay ister, mevcut verinin yerine yazar (birleştirmez), sayfayı yeniler.
+  - Chrome'da görüldü: 10 anahtar dışa aktarıldı; yabancı ve bozuk dosyada kırmızı hata; bir parça silinip yedek
+    yüklenince 3 parça geri geldi, tüm anahtarlar bayt bayt aynı.
 
-## Gerçek ses bekleyen işler
-- Gerçek mp3/m4a dosyalarıyla okuma: etiket, kapak resmi, ALAC m4a, değişken bit hızı denenmedi (yalnız sentez).
-- Sezgisel eşiklerin ve gate eşiklerinin gözden geçirilmesi (kullanıcı kararıyla).
-- Skor ağırlıkları ve penalty ayarı.
-- Etiketli set (10+ seed x 2 hedef), yeni `scopeId` ile ilk gerçek baseline (wiki/plan.md Aşama 2).
-- Tempo kapısının gerçek veride darboğaz olup olmadığı (sample-output'ta 24 çiftin hepsi `TEMPO_OUT_OF_RANGE`).
+## Seni bekleyen
+1. Bu dalı oku, uygunsa `main`'e al.
+2. Ses dosyaları. Çıkarıcı wav/flac/ogg/mp3/opus'u doğrudan okur; m4a/aac için ffmpeg PATH'te olmalı.
+   Dosya adı `Ad [VIDEO_ID].uzantı` olmalı ya da manifest ver (README'de biçimi var). Komut sırası:
+   ```
+   cd tools/audio-features
+   python -m venv .venv            (ya da: uv venv .venv --python 3.11)
+   .venv\Scripts\pip install -r requirements.txt
+   .venv\Scripts\python extract_features.py --input-dir <klasör> --output features.json
+   cd ..\..
+   pnpm run audio:report -- --input tools/audio-features/features.json
+   ```
+   Sonra uygulamada şarkılar kütüphanedeyken Kütüphane > Ses Özellikleri Yükle ile `features.json` seç.
+3. Etiketli set: 10+ seed, seed başına 2+ hedef, dinleyerek. Ardından yeni `scopeId` ile ilk gerçek baseline.
+4. Eşik ve ağırlık ayarı. Gerçek baseline'dan önce anlamsız.
+5. Tauri penceresinde (WebView2) gözle doğrulama. Özellikle dışa aktarma: Blob + `<a download>` kullanıyor,
+   yalnız Chrome'da denendi. WebView2'de indirme çıkmazsa Tauri dialog/fs eklentisi gerekir (yeni bağımlılık).
+6. Chrome'da `localhost:1420` deposunda 3 fixture parça duruyor. Temizlik: Kütüphane > Tümünü Kaldır.
+7. `AGENTS.md` "commit mesajını yalnız kullanıcı yazar" diyor. Ajanlar istisnayla commit attı (kararlar.md).
+   Kural kalıcı değişecek mi, sen karar ver. Metne dokunulmadı.
+8. Regression gate farklı analiz kaynaklı (synthetic/audio) koşuları kıyaslamıyor. İstediğin bu mu, onayla.
 
 ## Açık konular
-- Sayaç şarkı çalarken ekranda görülmedi: fixture parçalar gerçek YouTube kimliği değil, çalmıyor.
-- Tauri penceresinde (WebView2) gözle doğrulama yok; aynı React kodu tarayıcıda görüldü.
-- Chrome'da `localhost:1420` localStorage'ında 3 fixture parça duruyor; ikisi artık `audio` kaynaklı.
-  Temizlemek için: Kütüphane > Tümünü Kaldır.
-- m4a/aac yolu librosa 1.0'da kalkacak `audioread`'e dayanıyor; `requirements.txt` `<0.12` ile sınırlı, şimdilik
-  engel değil. Yükseltmede ffmpeg alt süreciyle çözme gerekir.
-- Regression gate farklı analiz kaynaklı koşuları kıyaslamıyor; istenen davranış bu mu, onay bekliyor.
-- Çıkarıcı `vocal-hit` / `scream-hit` üretmez. Tempo kestirilemeyen parça içe aktarmada reddedilir.
-- `AGENTS.md` "commit mesajını yalnız kullanıcı yazar" diyor; istisnalar kararlar.md'de. Kural metni değişmedi.
-- macOS için yt-dlp ikilisi yok (değişmedi).
+- Bir şey çalmazken seed `library[0]`'a düşüyor ve adaylar ona göre hesaplanıyor. Sayaç gizlendi, mantık duruyor.
+- Tempo kapısı darboğaz olabilir: `sample-output`'ta 24 çiftin hepsi `TEMPO_OUT_OF_RANGE`. Gerçek veriyle bakılmalı.
+- m4a/aac yolu librosa 1.0'da kalkacak `audioread`'e bağlı. `requirements.txt` `<0.12` ile sınırlı.
+- Yedek localStorage kotasını aşmaz ama kotayı da büyütmez. Kalıcılığı dosyaya/SQLite'a taşıma (plan Aşama 4) açık.
+- Parça silmek yalnız `moodverter_youtube_playlist`'i değiştiriyor; node ve analiz kayıtları depoda kalıyor (gözlem).
+- `docs/CODEMAP.md` anahtar listesinde `feedback_model`, `track_metadata`, `auto_pair_lead_v1`, `transition_feedback_v1` yok.
+- Gerçek mp3/m4a (etiket, kapak, ALAC, VBR) denenmedi. Çıkarıcı `vocal-hit` / `scream-hit` üretmez.
 
 ## Denendi, olmadı
-- Tempo için medyan vuruş aralığı: kare nicemlemesi yüzünden 120 BPM'i 117.5 verdi; doğru uydurmaya geçildi.
-- Kare düzeyinde RMS eğimiyle build-up: vuruş dalgalanması yüzünden tutmadı; 1 sn yumuşatma + korelasyon şartı eklendi.
-- Testte `execFileSync`: `tests/node-shims.d.ts` yalnız `execFile` tanımlıyor, smoke derlemesi kırıldı.
-- (Önceki oturum) Çoklu ajanla çalışma token bütçesini tüketti.
+- Testte `execFileSync`: `tests/node-shims.d.ts` yalnız `execFile` tanımlıyor, smoke derlemesi kırılıyor.
+- Tempo için medyan vuruş aralığı 120 BPM'i 117.5 verdi; doğru uydurmaya geçildi.
+- Çoklu ajanla çalışma token bütçesini tüketti.
