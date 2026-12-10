@@ -1,9 +1,9 @@
 # Durum
-Tarih: 2026-12-10 · Dal: claude/yedek-ve-cli-tasima (main'e alınmadı, push yok) · Son commit: 9a960f7 (+ bu kayıt) · Yazan: Claude
+Tarih: 2026-12-10 · Dal: main · Son commit: 54ed7af (+ bu kayıt) · Yazan: Claude
 
 ## Şu an
 Sen yokken ajanlar çalıştı. Eşiklere, skor ağırlıklarına, scoring/karar koduna ve baseline'a dokunulmadı.
-`main` = origin (d2566e4), CI yeşil.
+`main` = origin, CI yeşil. Üst ajan her dalı okuyup pipeline'ı yeniden koşarak main'e aldı.
 Son doğrulama (Windows, Node 24): `pnpm run pipeline:quality`, `pnpm run build`, `cargo check` geçti; smoke 110/110, Python 12/12.
 
 ## Ajan kararıyla yapılan, main'de

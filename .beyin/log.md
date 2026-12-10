@@ -31,3 +31,5 @@ Dal: claude/yedek-ve-cli-tasima (fac0d33, 9a960f7). CLI'lar `tools/cli/` altına
 "Verileri Dışa Aktar / İçe Aktar" eklendi, saf mantık `local-data-backup.ts` içinde, 4 smoke test. Chrome'da
 dışa aktarma, bozuk/yabancı dosya hatası, onay ve geri yükleme görüldü. pipeline:quality, build, cargo check geçti;
 smoke 110, Python 12. Tauri penceresinde denenmedi.
+
+## [2026-12-10] birleştirme | claude/yedek-ve-cli-tasima doğrulandı (pipeline, build), main'e alındı, push edildi.
