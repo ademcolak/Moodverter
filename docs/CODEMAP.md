@@ -160,6 +160,12 @@ Bu kurallarin büyük kismi `src/App.tsx` ve `src/services/transition/service.ts
 ### One-time reset
 - `moodverter_data_reset_20260209`
 
+### Yedek (disa/ice aktarma)
+- `src/services/local-data-backup.ts`: `moodverter_` onekli tum anahtarlari (reset isareti haric) tek JSON'a toplar,
+  dosyayi dogrular, mevcut verinin yerine yazar (yarida kalirsa eskiyi geri koyar). Anahtar listesi elle tutulmaz.
+- UI: `src/components/settings/DataBackupPanel.tsx` (Settings > Gelismis > Dataset & Veri); ice aktarma sayfa ici
+  onay ister, sonra sayfayi yeniler. Test: `tests/local-data-backup.smoke.test.ts`
+
 ## 7) Test Haritası (Ne Neyi Koruyor?)
 
 - `tests/transition-evaluation.smoke.test.ts`

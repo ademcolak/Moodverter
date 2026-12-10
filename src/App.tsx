@@ -6,6 +6,8 @@ import { LibraryPage } from './components/pages/LibraryPage';
 import { SettingsPage } from './components/pages/SettingsPage';
 import { TransitionPage } from './components/pages/TransitionPage';
 import { PlayerBar } from './components/player/PlayerBar';
+import { DataBackupPanel } from './components/settings/DataBackupPanel';
+import { ONE_TIME_DATA_RESET_KEY } from './services/local-data-backup';
 import type { UnifiedTrack } from './types/provider';
 import type { YouTubePlaylistAnalysis, YouTubeSearchResult } from './services/youtube/search';
 import {
@@ -64,7 +66,6 @@ import {
   type TransitionCandidate,
 } from './services/transition';
 
-const ONE_TIME_DATA_RESET_KEY = 'moodverter_data_reset_20260209';
 const TRANSITION_FEEDBACK_STORAGE_KEY = 'moodverter_transition_feedback_v1';
 const AUTO_PAIR_LEAD_STORAGE_KEY = 'moodverter_auto_pair_lead_v1';
 type AppTab = 'library' | 'transition' | 'history' | 'settings';
@@ -2060,6 +2061,7 @@ function App() {
             {audioFeaturesImportSummary ?? `Analiz: ${formatAnalysisSourceSummary(analysisSourceSummary)}`}
           </span>
         </div>
+        <DataBackupPanel />
       </div>
 
       <div className="border border-white/10 bg-white/5 p-3 space-y-2">
