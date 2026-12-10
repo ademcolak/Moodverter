@@ -164,7 +164,7 @@ export function TransitionPage({
                 {analysisSourceLabel === 'mixed' ? 'Kısmen sentetik analiz' : 'Sentetik analiz'}
               </span>
             )}
-            {transitionCandidates.length} öneri
+            {currentTrack && `${transitionCandidates.length} öneri`}
           </span>
         </div>
 
