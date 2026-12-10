@@ -24,10 +24,12 @@ Python 3.10+ gerekir.
   mp3 ve opus için libsndfile 1.1+ gerekir).
 - `.m4a`, `.aac`: libsndfile okuyamaz; librosa `audioread` üzerinden **ffmpeg**'e düşer. `ffmpeg`
   PATH'te değilse bu dosyalar `failures[]` listesine `NoBackendError` ile yazılır, diğerleri işlenir.
+  ffmpeg'in çözemediği bozuk bir dosya da aynı hatayı verir.
 
 Sentez sinyalden ffmpeg ile üretilen dosyalarla denendi (Windows, libsndfile 1.2.2, librosa 0.11).
 Kayıplı biçimlerde süre birkaç ms, moment sayısı bir iki adet oynayabilir; tempo aynı kalır.
-librosa'nın `audioread` yolu 1.0 sürümünde kalkacak; `requirements.txt` bu yüzden `<0.12` ile sınırlı.
+librosa `audioread` yolunu 1.0 sürümünde kaldıracak. `requirements.txt` librosa'yı `<0.12` ile sınırlar,
+o yüzden bugün sorun değil.
 
 ## Kullanım
 
